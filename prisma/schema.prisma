@@ -1,0 +1,294 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String      @id @default(cuid())
+  name          String
+  email         String      @unique
+  emailVerified Boolean     @default(false)
+  image         String?
+  onboarding    Boolean     @default(false)
+  role          ClinicRole  @default(ADMIN)
+
+  clinicId      String?
+  clinic        Clinic?     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+
+  @@index([clinicId])
+  @@map("user")
+}
+
+model Clinic {
+  id          String  @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  address     String?
+  description String?
+
+  stripeCustomerId String? @unique
+
+  subscription Subscription?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users        User[]
+  documents    Document[]
+  calls        Call[]
+  patients     Patient[]
+  appointments Appointment[]
+}
+
+model Document {
+  id       String @id @default(cuid())
+  fileName String
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  chunks DocumentChunk[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+}
+
+model DocumentChunk {
+  id         String                      @id @default(cuid())
+  content    String
+  chunkIndex Int
+  embedding  Unsupported("vector(384)")?
+
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([documentId])
+}
+
+enum CallOutcome {
+  completed
+  transferred
+  missed
+  failed
+}
+
+enum CallSentiment {
+  positive
+  neutral
+  negative
+}
+
+model Call {
+  id           String         @id @default(cuid())
+  patientPhone String
+  patientName  String?
+  duration     Int            @default(0)
+  outcome      CallOutcome    @default(completed)
+  sentiment    CallSentiment?
+  summary      String?
+  transcript   String?
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@index([clinicId, createdAt])
+  @@index([clinicId, outcome])
+  @@index([clinicId, sentiment])
+  @@index([patientId])
+}
+
+model Patient {
+  id            String    @id @default(cuid())
+  patientId     String
+  name          String
+  phone         String
+  email         String?
+  dateOfBirth   DateTime?
+  address       String?
+  insuranceInfo Json?
+  medicalNotes  String?
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  calls        Call[]
+  appointments Appointment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clinicId, patientId])
+  @@index([clinicId])
+  @@index([clinicId, createdAt])
+}
+
+enum AppointmentStatus {
+  scheduled
+  confirmed
+  completed
+  cancelled
+}
+
+model Appointment {
+  id           String            @id @default(cuid())
+  patientName  String
+  patientPhone String
+  date         DateTime
+  duration     Int               @default(30)
+  status       AppointmentStatus @default(scheduled)
+  reason       String?
+  notes        String?
+
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@index([clinicId, date])
+  @@index([clinicId, status])
+  @@index([patientId])
+}
+
+enum SubscriptionPlan {
+  BASIC
+  PRO
+}
+
+enum BillingInterval {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+model Subscription {
+  id String @id @default(cuid())
+
+  clinicId String @unique
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  // Stripe identifiers
+  stripeSubscriptionId String @unique
+  stripePriceId        String
+
+  // Our application-level billing information
+  plan     SubscriptionPlan
+  interval BillingInterval
+
+  // Stripe subscription status:
+  // active, trialing, past_due, canceled, etc.
+  status String
+
+  // Trial information
+  trialStart DateTime?
+  trialEnd   DateTime?
+
+  // Billing period
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+
+  // Cancellation information
+  cancelAtPeriodEnd Boolean   @default(false)
+  canceledAt        DateTime?
+  endedAt           DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+  @@index([clinicId, status])
+}
+
+model WebhookEvent {
+  id            String    @id @default(cuid())
+  stripeEventId String    @unique
+  type          String
+  processedAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@map("webhook_event")
+}
+
+enum ClinicRole {
+  ADMIN
+  DOCTOR
+  RECEPTIONIST
+  STAFF
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}

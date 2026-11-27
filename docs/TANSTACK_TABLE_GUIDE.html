@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TanStack Table — Practical Step-by-Step Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 16mm 16mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      color: #0f172a;
+      line-height: 1.55;
+      font-size: 9.8pt;
+      margin: 0;
+      padding: 0;
+    }
+
+    .doc-header {
+      border-bottom: 2px solid #0d9488;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 8pt;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 24pt;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      color: #0f172a;
+    }
+
+    .part-banner {
+      margin: 24px 0 12px 0;
+      padding: 8px 14px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 11pt;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border-radius: 6px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h2 {
+      font-size: 13pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 18px 0 8px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f766e;
+      margin: 14px 0 6px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      font-size: 10pt;
+      color: #334155;
+      margin: 0 0 8px 0;
+    }
+
+    ul, ol {
+      margin: 4px 0 10px 0;
+      padding-left: 20px;
+      color: #334155;
+      font-size: 9.8pt;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 18px 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.8pt;
+      background: #f1f5f9;
+      color: #0f766e;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.4pt;
+      line-height: 1.45;
+      margin: 8px 0 12px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      break-inside: avoid;
+    }
+
+    .dry-step {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0d9488;
+      border-radius: 6px;
+      break-inside: avoid;
+    }
+
+    .callout-note {
+      margin: 12px 0;
+      padding: 10px 14px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-left: 4px solid #0d9488;
+      border-radius: 6px;
+      break-inside: avoid;
+    }
+
+    table.guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9.2pt;
+      border: 1px solid #cbd5e1;
+      break-inside: avoid;
+    }
+
+    table.guide-table th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 8.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    table.guide-table th:last-child {
+      border-right: none;
+    }
+
+    table.guide-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      color: #0f172a;
+    }
+
+    table.guide-table td:last-child {
+      border-right: none;
+    }
+
+    table.guide-table tr:last-child td {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <div class="doc-badge">Step-by-Step Practical Guide</div>
+    <h1>TanStack Table</h1>
+    <p style="margin-bottom: 0;">TanStack Table (<code>@tanstack/react-table</code>) is our headless table engine for building fast, type-safe, and customizable data tables. It handles sorting, filtering, search, row selection, column visibility, and pagination in TypeScript while leaving 100% of the markup and Tailwind styling under our control.</p>
+  </div>
+
+  <div class="part-banner">PART 1 — FROM A NORMAL TABLE TO TANSTACK TABLE</div>
+
+  <h2>1.1 In a Normal Table, We Would Render This Data</h2>
+  <p>Imagine you are managing a clinic. Your clinic has three knowledge base documents that you want to display on a dashboard.</p>
+  <p>Each document has three pieces of information:</p>
+  <ul>
+    <li>Its title</li>
+    <li>Its file type</li>
+    <li>Its current processing status</li>
+  </ul>
+
+  <p>Here is the sample information:</p>
+  <p><strong>Sample Clinic Documents (Dummy Data)</strong></p>
+  <pre>const documents = [
+  { title: "Office Hours", fileType: "PDF", status: "Ready" },
+  { title: "Insurance FAQ", fileType: "CSV", status: "Ready" },
+  { title: "New Patient Form", fileType: "DOCX", status: "Pending" },
+];</pre>
+
+  <p>Think of this data as three folders. Each folder contains information about one document.</p>
+  <p>If we wanted to display this information using a normal HTML table, we would simply create three columns and put the information into the appropriate cells.</p>
+
+  <p><strong>What the table would look like:</strong></p>
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>TITLE</th>
+        <th>TYPE</th>
+        <th>STATUS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Office Hours</td>
+        <td>PDF</td>
+        <td>Ready</td>
+      </tr>
+      <tr>
+        <td>Insurance FAQ</td>
+        <td>CSV</td>
+        <td>Ready</td>
+      </tr>
+      <tr>
+        <td>New Patient Form</td>
+        <td>DOCX</td>
+        <td>Pending</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>In a normal HTML table, we manually decide:</p>
+  <ul>
+    <li>How many columns we need.</li>
+    <li>What the column headings should say.</li>
+    <li>Which information belongs in each row.</li>
+    <li>Where each value should appear.</li>
+  </ul>
+
+  <p>For three records, this is straightforward.</p>
+  <p>But imagine the clinic now has 500 documents.</p>
+  <p>The customer wants to:</p>
+  <ul>
+    <li>Search for a document by its title.</li>
+    <li>Sort documents alphabetically.</li>
+    <li>Show only documents with a Pending status.</li>
+    <li>Display 10 documents per page.</li>
+    <li>Navigate between pages.</li>
+  </ul>
+
+  <p>A normal HTML table does not automatically understand any of these operations. We would have to write the logic ourselves.</p>
+  <p>This is where <strong>TanStack Table</strong> comes in.</p>
+  <p>TanStack Table does not replace HTML tables. Instead, it organizes and manages the information, while we remain responsible for displaying it.</p>
+
+  <div class="callout-note">
+    <p style="margin-bottom: 4px;"><strong>Think of it this way:</strong></p>
+    <p style="margin-bottom: 4px;"><strong>HTML Table = The physical table we see.</strong></p>
+    <p style="margin-bottom: 0;"><strong>TanStack Table = The manager who organizes everything that goes onto that table.</strong></p>
+  </div>
+
+  <hr>
+
+  <h2>1.2 What Does TanStack Table Need to Build This Table?</h2>
+  <p>To organize our three documents and prepare them for display, TanStack Table needs a few building blocks.</p>
+  <p>Let's understand each one individually.</p>
+
+  <h3>1. Data (<code>data</code>) — What information are we displaying?</h3>
+  <p>We already have our three clinic documents.</p>
+  <pre>const documents = [
+  { title: "Office Hours", fileType: "PDF", status: "Ready" },
+  { title: "Insurance FAQ", fileType: "CSV", status: "Ready" },
+  { title: "New Patient Form", fileType: "DOCX", status: "Pending" },
+];</pre>
+  <p>This is what TanStack calls <code>data</code>.</p>
+  <p>In simple terms, data is the actual information we want to display.</p>
+  <p>Imagine giving a receptionist three patient folders. Each folder contains different information, and the receptionist needs to organize them.</p>
+  <p>That is exactly what we are giving TanStack: a collection of records that it needs to organize.</p>
+  <p>One important thing to understand: TanStack does not need us to manually create individual table rows. We provide the original information, and TanStack prepares the rows for us.</p>
+
+  <h3>2. Columns (<code>columns</code>) — What information should appear in each column?</h3>
+  <p>Now imagine giving the receptionist three folders without telling them how to organize the information.</p>
+  <p>They would have the information, but they wouldn't know:</p>
+  <ul>
+    <li>Which information belongs under the Title heading.</li>
+    <li>Which information belongs under Type.</li>
+    <li>Which information belongs under Status.</li>
+  </ul>
+  <p>This is why TanStack needs <code>columns</code>.</p>
+  <p>Columns are instructions that describe how the table should be organized.</p>
+  <pre>const columns = [
+  {
+    accessorKey: "title",
+    header: "Title",
+  },
+  {
+    accessorKey: "fileType",
+    header: "Type",
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+  },
+];</pre>
+
+  <p>Let's understand the two important properties inside each column.</p>
+  <p><strong><code>header</code> — What should the customer see at the top of the column?</strong></p>
+  <p>For example:</p>
+  <pre>header: "Title"</pre>
+  <p>This tells TanStack that the column heading should display the word Title.</p>
+  <p>Similarly, our other columns will display Type and Status.</p>
+
+  <p><strong><code>accessorKey</code> — Where should TanStack get the information for this column?</strong></p>
+  <p>For example:</p>
+  <pre>accessorKey: "title"</pre>
+  <p>Look at our original data:</p>
+  <pre>{
+  title: "Office Hours",
+  fileType: "PDF",
+  status: "Ready"
+}</pre>
+  <p>The property named <code>title</code> contains the information we want to display under the Title column.</p>
+  <p>Therefore, <code>accessorKey: "title"</code> tells TanStack which property to read from every document.</p>
+  <p>The same applies to the other columns:</p>
+
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>Column</th>
+        <th>accessorKey</th>
+        <th>Information retrieved</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Title</td>
+        <td><code>title</code></td>
+        <td>Office Hours</td>
+      </tr>
+      <tr>
+        <td>Type</td>
+        <td><code>fileType</code></td>
+        <td>PDF</td>
+      </tr>
+      <tr>
+        <td>Status</td>
+        <td><code>status</code></td>
+        <td>Ready</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Notice something important:</p>
+  <p>We are not putting actual document values inside the columns.</p>
+  <p>We are only telling TanStack where to find those values.</p>
+  <p>The actual values still come from our <code>data</code>.</p>
+
+  <h3>3. Core Row Model (<code>getCoreRowModel</code>) — Organize the original records into rows</h3>
+  <p>We have provided two things:</p>
+  <ol>
+    <li>The documents we want to display.</li>
+    <li>Instructions describing which information belongs in each column.</li>
+  </ol>
+  <p>But TanStack still needs to prepare the actual rows that will be displayed.</p>
+  <p>This is the responsibility of <code>getCoreRowModel()</code>.</p>
+  <pre>getCoreRowModel: getCoreRowModel()</pre>
+  <p>Think of it as the basic organizer.</p>
+  <p>It takes our original list of documents and prepares an internal row structure that TanStack can work with.</p>
+  <p>For example, our original data contains three objects:</p>
+  <pre>[
+  { title: "Office Hours", fileType: "PDF", status: "Ready" },
+  { title: "Insurance FAQ", fileType: "CSV", status: "Ready" },
+  { title: "New Patient Form", fileType: "DOCX", status: "Pending" }
+]</pre>
+  <p>The core row model prepares three rows:</p>
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>Row ID</th>
+        <th>Title</th>
+        <th>Type</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0</td>
+        <td>Office Hours</td>
+        <td>PDF</td>
+        <td>Ready</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>Insurance FAQ</td>
+        <td>CSV</td>
+        <td>Ready</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>New Patient Form</td>
+        <td>DOCX</td>
+        <td>Pending</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>These are not yet HTML table rows.</p>
+  <p>They are TanStack's internal representation of our records.</p>
+  <p>This distinction is important: TanStack prepares the information, but we still need to turn that information into visible HTML elements.</p>
+  <p>Also, <code>getCoreRowModel()</code> is only the basic row preparation step. Later, when we introduce sorting, filtering, and pagination, we will add other row models to handle those operations.</p>
+
+  <h3>4. Table Manager (<code>useReactTable</code>) — Bring everything together</h3>
+  <p>So far, we have three things:</p>
+  <ul>
+    <li><code>data</code>: The actual documents.</li>
+    <li><code>columns</code>: Instructions describing how the information should be organized.</li>
+    <li><code>getCoreRowModel()</code>: The function responsible for preparing the basic rows.</li>
+  </ul>
+  <p>Now we need something that brings all three together.</p>
+  <p>That is the job of <code>useReactTable()</code>.</p>
+  <pre>const table = useReactTable({
+  data: documents,
+  columns,
+  getCoreRowModel: getCoreRowModel(),
+});</pre>
+  <p>Think of <code>useReactTable()</code> as the main table manager.</p>
+  <p>We give it our documents, our column instructions, and the row preparation function.</p>
+  <p>It creates a table instance that provides us with useful methods to access:</p>
+  <ul>
+    <li>Header groups.</li>
+    <li>Rows.</li>
+    <li>Visible cells.</li>
+    <li>Column information.</li>
+    <li>Table state and other table operations.</li>
+  </ul>
+  <p>Notice that we store its result in a variable called <code>table</code>.</p>
+  <p>This <code>table</code> variable is not an HTML table.</p>
+  <p>It is an object containing the information and methods we need to build our actual HTML table.</p>
+  <p>For example:</p>
+  <pre>table.getHeaderGroups()</pre>
+  <p>Gives us the header groups.</p>
+  <pre>table.getRowModel().rows</pre>
+  <p>Gives us the rows that should currently be displayed.</p>
+  <p>We will use these methods when building the HTML table.</p>
+
+  <h3>5. Cell Renderer (<code>flexRender</code>) — Put the information on the screen</h3>
+  <p>We now have a table manager that knows about our headers, rows, and cells.</p>
+  <p>But how do we actually display their contents?</p>
+  <p>This is where <code>flexRender()</code> comes in.</p>
+  <p>TanStack allows us to define headers and cell content in different ways.</p>
+  <p>Sometimes we may simply want to display text:</p>
+  <pre>header: "Title"</pre>
+  <p>Other times, we may want to display something more customized, such as a green badge for Ready or a yellow badge for Pending.</p>
+  <p><code>flexRender()</code> helps us render these definitions correctly.</p>
+  <p>For example:</p>
+  <pre>flexRender(
+  cell.column.columnDef.cell,
+  cell.getContext()
+)</pre>
+  <p>Let's understand what we are giving it.</p>
+  <p><strong>First argument:</strong></p>
+  <pre>cell.column.columnDef.cell</pre>
+  <p>This is the cell rendering definition provided in the column configuration.</p>
+  <p><strong>Second argument:</strong></p>
+  <pre>cell.getContext()</pre>
+  <p>This provides the information and context needed to render that particular cell.</p>
+  <p>In simple terms, <code>flexRender()</code> takes the instructions for a cell, gives them the appropriate context, and produces the content that React should display.</p>
+  <p>For simple text cells, TanStack can also provide default rendering behavior. We will still use <code>flexRender()</code> because it supports both simple and customized cell definitions.</p>
+
+  <hr>
+
+  <h2>1.3 How TanStack Renders the Same Table</h2>
+  <p>Now that we understand the five building blocks, let's put them together.</p>
+  <p>Our goal is simple:</p>
+  <p>We want to display exactly the same three documents that we displayed using a normal HTML table.</p>
+  <p>The difference is that this time, TanStack will manage the table structure for us.</p>
+
+  <h3>Step 1 — Define the columns</h3>
+  <p>First, we tell TanStack what our columns should look like.</p>
+  <pre>const columns = [
+  {
+    accessorKey: "title",
+    header: "Title",
+  },
+  {
+    accessorKey: "fileType",
+    header: "Type",
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+  },
+];</pre>
+  <p>We have created three column definitions.</p>
+  <p>Each definition tells TanStack two things:</p>
+  <ol>
+    <li>What heading should appear at the top?</li>
+    <li>Which property from the document should be used for this column?</li>
+  </ol>
+  <p>At this point, we have only described the structure of the table. We have not rendered anything.</p>
+
+  <h3>Step 2 — Create the table instance</h3>
+  <p>Now we give TanStack our data, columns, and core row model.</p>
+  <pre>const table = useReactTable({
+  data: documents,
+  columns,
+  getCoreRowModel: getCoreRowModel(),
+});</pre>
+  <p>TanStack now has everything it needs to prepare the basic table structure.</p>
+  <p>It knows:</p>
+  <ul>
+    <li>Which documents we want to display.</li>
+    <li>Which columns we want to create.</li>
+    <li>How to prepare the original records into rows.</li>
+  </ul>
+  <p>It returns a table instance that we can use to retrieve the prepared information.</p>
+
+  <h3>Step 3 — Render the table headers</h3>
+  <p>Now we start writing the actual HTML table.</p>
+  <pre>&lt;table&gt;
+  &lt;thead&gt;
+    {table.getHeaderGroups().map((group) =&gt; (
+      &lt;tr key={group.id}&gt;
+        {group.headers.map((header) =&gt; (
+          &lt;th key={header.id}&gt;
+            {flexRender(
+              header.column.columnDef.header,
+              header.getContext()
+            )}
+          &lt;/th&gt;
+        ))}
+      &lt;/tr&gt;
+    ))}
+  &lt;/thead&gt;
+&lt;/table&gt;</pre>
+  <p>Let's understand what happens here.</p>
+  <p><strong><code>table.getHeaderGroups()</code></strong></p>
+  <p>We ask the table instance to give us the header groups.</p>
+  <p>Since we have three columns and no grouped headers, TanStack provides one header group containing three headers.</p>
+  <p><strong><code>.map((group) =&gt; ...)</code></strong></p>
+  <p>We loop through those header groups.</p>
+  <p>For each group, we create an HTML table row using <code>&lt;tr&gt;</code>.</p>
+  <p><strong><code>group.headers.map((header) =&gt; ...)</code></strong></p>
+  <p>Inside that row, we loop through the individual headers.</p>
+  <p>For every header, we create an HTML <code>&lt;th&gt;</code> element.</p>
+  <p><strong><code>flexRender(...)</code></strong></p>
+  <p>Finally, we render the actual header content.</p>
+  <p>Let's look at the result:</p>
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>TITLE</th>
+        <th>TYPE</th>
+        <th>STATUS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Our header row is ready.</p>
+
+  <h3>Step 4 — Render the document rows</h3>
+  <p>Now we need to display the actual documents.</p>
+  <pre>&lt;tbody&gt;
+  {table.getRowModel().rows.map((row) =&gt; (
+    &lt;tr key={row.id}&gt;
+      {row.getVisibleCells().map((cell) =&gt; (
+        &lt;td key={cell.id}&gt;
+          {flexRender(
+            cell.column.columnDef.cell,
+            cell.getContext()
+          )}
+        &lt;/td&gt;
+      ))}
+    &lt;/tr&gt;
+  ))}
+&lt;/tbody&gt;</pre>
+  <p>Let's break this down.</p>
+  <p><strong><code>table.getRowModel().rows</code></strong></p>
+  <p>This gives us the rows prepared by TanStack.</p>
+  <p>In our current example, it contains three rows:</p>
+  <ul>
+    <li>Office Hours</li>
+    <li>Insurance FAQ</li>
+    <li>New Patient Form</li>
+  </ul>
+  <p><strong><code>.map((row) =&gt; ...)</code></strong></p>
+  <p>We loop through each row.</p>
+  <p>For every row, we create an HTML <code>&lt;tr&gt;</code> element.</p>
+  <p><strong><code>row.getVisibleCells()</code></strong></p>
+  <p>Now we ask the current row for its visible cells.</p>
+  <p>Since we have three visible columns, each row contains three visible cells.</p>
+  <p>For example, the Office Hours row contains:</p>
+  <ul>
+    <li>Office Hours</li>
+    <li>PDF</li>
+    <li>Ready</li>
+  </ul>
+  <p><strong><code>.map((cell) =&gt; ...)</code></strong></p>
+  <p>We loop through those cells and create an HTML <code>&lt;td&gt;</code> for each one.</p>
+  <p><strong><code>flexRender(...)</code></strong></p>
+  <p>Finally, we render the content of each cell.</p>
+  <p>This gives us the actual values inside the HTML table.</p>
+
+  <hr>
+
+  <h2>1.4 The Complete Implementation</h2>
+  <p>Here is everything combined into one component.</p>
+  <pre>import {
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+
+const documents = [
+  { title: "Office Hours", fileType: "PDF", status: "Ready" },
+  { title: "Insurance FAQ", fileType: "CSV", status: "Ready" },
+  { title: "New Patient Form", fileType: "DOCX", status: "Pending" },
+];
+
+const columns = [
+  {
+    accessorKey: "title",
+    header: "Title",
+  },
+  {
+    accessorKey: "fileType",
+    header: "Type",
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+  },
+];
+
+export default function DocumentsTable() {
+  const table = useReactTable({
+    data: documents,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
+
+  return (
+    &lt;table&gt;
+      &lt;thead&gt;
+        {table.getHeaderGroups().map((group) =&gt; (
+          &lt;tr key={group.id}&gt;
+            {group.headers.map((header) =&gt; (
+              &lt;th key={header.id}&gt;
+                {flexRender(
+                  header.column.columnDef.header,
+                  header.getContext()
+                )}
+              &lt;/th&gt;
+            ))}
+          &lt;/tr&gt;
+        ))}
+      &lt;/thead&gt;
+
+      &lt;tbody&gt;
+        {table.getRowModel().rows.map((row) =&gt; (
+          &lt;tr key={row.id}&gt;
+            {row.getVisibleCells().map((cell) =&gt; (
+              &lt;td key={cell.id}&gt;
+                {flexRender(
+                  cell.column.columnDef.cell,
+                  cell.getContext()
+                )}
+              &lt;/td&gt;
+            ))}
+          &lt;/tr&gt;
+        ))}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  );
+}</pre>
+
+  <p><strong>The final output:</strong></p>
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>TITLE</th>
+        <th>TYPE</th>
+        <th>STATUS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Office Hours</td>
+        <td>PDF</td>
+        <td>Ready</td>
+      </tr>
+      <tr>
+        <td>Insurance FAQ</td>
+        <td>CSV</td>
+        <td>Ready</td>
+      </tr>
+      <tr>
+        <td>New Patient Form</td>
+        <td>DOCX</td>
+        <td>Pending</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <h2>1.5 Complete Dry Run — What Actually Happened Behind the Scenes?</h2>
+  <p>Let's walk through the entire process as if we were watching TanStack prepare our table.</p>
+  <p>We have three documents and three columns.</p>
+
+  <h3>Step 1 — We provide the original data</h3>
+  <p>We pass our <code>documents</code> array to <code>useReactTable()</code>.</p>
+  <p>TanStack receives three objects.</p>
+  <p>It does not need us to manually create three HTML rows.</p>
+  <p>It receives the original information and prepares its internal representation.</p>
+
+  <h3>Step 2 — TanStack reads the column instructions</h3>
+  <p>We also provide the <code>columns</code> array.</p>
+  <p>TanStack now knows that we want three columns:</p>
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>Column heading</th>
+        <th>Property to read</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Title</td>
+        <td><code>title</code></td>
+      </tr>
+      <tr>
+        <td>Type</td>
+        <td><code>fileType</code></td>
+      </tr>
+      <tr>
+        <td>Status</td>
+        <td><code>status</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p>This tells TanStack how the information should be organized.</p>
+  <p>For example, whenever it needs the value for the Title column, it knows to read the <code>title</code> property from the corresponding document.</p>
+
+  <h3>Step 3 — The core row model prepares the rows</h3>
+  <p>We provide:</p>
+  <pre>getCoreRowModel: getCoreRowModel()</pre>
+  <p>The core row model processes the original data and creates TanStack's internal row representation.</p>
+  <p>Conceptually, it now has:</p>
+  <p><strong>Row 0</strong></p>
+  <pre>{
+  title: "Office Hours",
+  fileType: "PDF",
+  status: "Ready"
+}</pre>
+  <p><strong>Row 1</strong></p>
+  <pre>{
+  title: "Insurance FAQ",
+  fileType: "CSV",
+  status: "Ready"
+}</pre>
+  <p><strong>Row 2</strong></p>
+  <pre>{
+  title: "New Patient Form",
+  fileType: "DOCX",
+  status: "Pending"
+}</pre>
+  <p>These are conceptual representations of the records inside TanStack's row model, not the complete internal Row objects.</p>
+
+  <h3>Step 4 — The table instance makes the prepared information accessible</h3>
+  <p>The <code>useReactTable()</code> hook returns the table instance.</p>
+  <p>We store it inside:</p>
+  <pre>const table = useReactTable({...});</pre>
+  <p>Now we can ask this instance for the information needed to render our table.</p>
+  <p>For example:</p>
+  <pre>table.getHeaderGroups()</pre>
+  <p>Returns the header groups.</p>
+  <p>And:</p>
+  <pre>table.getRowModel().rows</pre>
+  <p>Returns the rows that should currently be displayed.</p>
+
+  <h3>Step 5 — TanStack prepares the headers</h3>
+  <p>We call:</p>
+  <pre>table.getHeaderGroups()</pre>
+  <p>TanStack looks at our three column definitions.</p>
+  <p>It prepares one header group containing:</p>
+  <ol>
+    <li>Title</li>
+    <li>Type</li>
+    <li>Status</li>
+  </ol>
+  <p>We loop through that group and create HTML <code>&lt;th&gt;</code> elements.</p>
+  <p>The header row is now visible.</p>
+
+  <h3>Step 6 — We retrieve the prepared rows</h3>
+  <p>Next, we call:</p>
+  <pre>table.getRowModel().rows</pre>
+  <p>TanStack gives us the three prepared rows.</p>
+  <p>We loop through them.</p>
+  <p>For each row, we create one HTML <code>&lt;tr&gt;</code>.</p>
+  <p>At this point, we have three HTML table rows ready to receive their cells.</p>
+
+  <h3>Step 7 — TanStack provides the cells for each row</h3>
+  <p>For every row, we call:</p>
+  <pre>row.getVisibleCells()</pre>
+  <p>This gives us the cells belonging to that row, following the currently visible columns.</p>
+  <p>For example, for the first row, we get three cells corresponding to:</p>
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Type</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Office Hours</td>
+        <td>PDF</td>
+        <td>Ready</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>We then loop through these cells and create HTML <code>&lt;td&gt;</code> elements.</p>
+
+  <h3>Step 8 — flexRender displays the actual content</h3>
+  <p>For every cell, we call:</p>
+  <pre>flexRender(
+  cell.column.columnDef.cell,
+  cell.getContext()
+)</pre>
+  <p>TanStack provides the cell's rendering definition and its context.</p>
+  <p><code>flexRender()</code> renders the appropriate content.</p>
+  <p>The first row now displays:</p>
+  <ul>
+    <li>Office Hours under Title.</li>
+    <li>PDF under Type.</li>
+    <li>Ready under Status.</li>
+  </ul>
+  <p>The same process happens for the remaining two rows.</p>
+  <p><strong>And that is how TanStack Table prepares and renders our original three documents.</strong></p>
+
+  <hr>
+
+  <h2>1.6 What Should You Remember From This Part?</h2>
+  <p>Let's summarize the responsibility of each building block.</p>
+  <table class="guide-table">
+    <thead>
+      <tr>
+        <th>Term</th>
+        <th>Responsibility</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>data</code></td>
+        <td>Provides the actual records we want to display.</td>
+      </tr>
+      <tr>
+        <td><code>columns</code></td>
+        <td>Describes the columns and tells TanStack which properties to read.</td>
+      </tr>
+      <tr>
+        <td><code>getCoreRowModel()</code></td>
+        <td>Prepares the original records into TanStack's internal row structure.</td>
+      </tr>
+      <tr>
+        <td><code>useReactTable()</code></td>
+        <td>Creates the table instance that manages and exposes table information and operations.</td>
+      </tr>
+      <tr>
+        <td><code>flexRender()</code></td>
+        <td>Renders the header or cell definition using its context.</td>
+      </tr>
+      <tr>
+        <td><code>getHeaderGroups()</code></td>
+        <td>Provides the prepared header groups.</td>
+      </tr>
+      <tr>
+        <td><code>getRowModel()</code></td>
+        <td>Provides the rows currently produced by the table's row model pipeline.</td>
+      </tr>
+      <tr>
+        <td><code>getVisibleCells()</code></td>
+        <td>Provides the visible cells belonging to a particular row.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout-note">
+    <p style="margin-bottom: 4px;"><strong>The most important concept:</strong></p>
+    <p style="margin-bottom: 4px;">TanStack Table does not draw your HTML table for you. It manages the information, prepares the rows, understands the columns, and provides the methods needed to retrieve everything. You use those methods to create the actual HTML elements.</p>
+    <p style="margin-bottom: 0;"><strong>TanStack manages the table logic. React renders the interface.</strong></p>
+  </div>
+
+  <div class="part-banner">END OF PART 1</div>
+
+  <div class="dry-step">
+    <p style="margin-bottom: 6px;"><strong>Coming Next — PART 2: MAKING THE TABLE INTERACTIVE</strong></p>
+    <p style="margin-bottom: 6px;">We already have a working table, but right now it only displays information. In the next part, we will teach the table how to sort its documents.</p>
+    <p style="margin-bottom: 6px;">Imagine the customer clicks the Title heading and expects the documents to appear alphabetically. We will understand:</p>
+    <ul style="margin-bottom: 6px;">
+      <li>What sorting actually means.</li>
+      <li>What <code>getSortedRowModel()</code> does.</li>
+      <li>What <code>SortingState</code> represents.</li>
+      <li>Why we need <code>onSortingChange</code>.</li>
+      <li>What <code>state</code> does inside <code>useReactTable()</code>.</li>
+      <li>How <code>getCanSort()</code> and <code>getToggleSortingHandler()</code> work.</li>
+      <li>How TanStack changes the order of the rows without changing the original data.</li>
+    </ul>
+    <p style="margin-bottom: 0;">We will use the exact same clinic documents so that each new concept builds on what we have already learned.</p>
+  </div>
+</body>
+</html>

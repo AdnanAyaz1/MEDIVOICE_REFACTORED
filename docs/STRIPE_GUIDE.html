@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stripe — Practical Step-by-Step Guide</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 16mm 16mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      color: #0f172a;
+      line-height: 1.55;
+      font-size: 9.8pt;
+      margin: 0;
+      padding: 0;
+    }
+
+    .doc-header {
+      border-bottom: 2px solid #0d9488;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 8pt;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 24pt;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      color: #0f172a;
+    }
+
+    .toc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      break-inside: avoid;
+    }
+
+    .toc-title {
+      font-size: 10pt;
+      font-weight: 800;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 8px 0;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 18px;
+      font-size: 9pt;
+      color: #334155;
+    }
+
+    .toc-grid div strong {
+      color: #0f172a;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .part-banner {
+      margin: 24px 0 12px 0;
+      padding: 8px 14px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 11pt;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border-radius: 6px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      font-size: 10pt;
+      color: #334155;
+      margin: 0 0 12px 0;
+    }
+
+    h2 {
+      font-size: 13.5pt;
+      font-weight: 700;
+      margin: 18px 0 8px 0;
+      color: #0f172a;
+      border-left: 4px solid #0d9488;
+      padding-left: 10px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    ul, ol {
+      margin: 0 0 10px 0;
+      padding-left: 20px;
+      font-size: 9.8pt;
+      color: #334155;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.8pt;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .id-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 4px 0;
+    }
+
+    .id-code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 9.5pt;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .id-desc {
+      font-size: 9.8pt;
+      color: #334155;
+      margin: 0 0 8px 0;
+    }
+
+    .io-label {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 6px 0 3px 0;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.5pt;
+      line-height: 1.4;
+      margin: 0 0 6px 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .id-item {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-left: 3px solid #0d9488;
+      border-radius: 6px;
+      break-inside: avoid;
+    }
+
+    .option-card {
+      margin-bottom: 14px;
+      padding: 12px 15px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      break-inside: avoid;
+    }
+
+    .option-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f766e;
+      margin: 0 0 6px 0;
+    }
+
+    .mockup-wrap {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .mockup-caption {
+      font-size: 8.5pt;
+      color: #475569;
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    h3 {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #0f766e;
+      margin: 16px 0 8px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .setup-box {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      break-inside: avoid;
+    }
+
+    .dry-step {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0d9488;
+      border-radius: 6px;
+      break-inside: avoid;
+    }
+
+    .dry-step-title {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #0f766e;
+      margin: 0 0 5px 0;
+    }
+
+    .callout-note {
+      margin: 8px 0 10px 0;
+      padding: 10px 13px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 6px;
+      font-size: 9.5pt;
+      color: #334155;
+      break-inside: avoid;
+    }
+
+    .callout-note-title {
+      font-weight: 700;
+      color: #92400e;
+      margin: 0 0 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <div class="doc-badge">Step-by-Step Practical Guide</div>
+    <h1>Stripe</h1>
+    <p style="margin-bottom: 0;">Stripe is our trusted payment partner that handles your payments safely and smoothly. Whenever you sign up for a plan, start a free trial, or update your card, Stripe takes care of the checkout and protects your financial information—so your payment details stay private and secure.</p>
+  </div>
+
+  <div class="toc-box">
+    <p class="toc-title">How This Guide Is Organized</p>
+    <div class="toc-grid">
+      <div>
+        <strong>Part 1 — Understanding Stripe</strong>
+        1.1 What Stripe Does for You<br>
+        1.2 How Stripe Does That (Identifiers &amp; I/O)<br>
+        1.3 Two Ways to Use Stripe (Portal vs. Custom)
+      </div>
+      <div>
+        <strong>Part 2 — Setup &amp; Sandbox Basics</strong>
+        2.1 Before We Write Any Code: Setup<br>
+        2.2 Single-Item Payment Flow &amp; Security<br>
+        2.3 First Subscription Flow + Dry Run<br>
+        2.4 Simple Webhook + Custom Form Flow
+      </div>
+      <div>
+        <strong>Part 3 — Complete End-to-End Flow</strong>
+        3.1 Basic DB Schema + Full Flow Files<br>
+        3.2 Whole Picture: Frontend &rarr; Backend &rarr; Webhook
+      </div>
+      <div>
+        <strong>Part 4 — Subscriptions &amp; Invoices</strong>
+        4.1 Updating a Subscription (Live Dry Run)<br>
+        4.2 Canceling a Subscription (Live Dry Run)<br>
+        4.3 Invoices &amp; Renewals (Live Dry Run)
+      </div>
+      <div>
+        <strong>Part 5 — Extra Options &amp; Troubleshooting</strong>
+        5.1 More Options &amp; Useful Webhook Events<br>
+        5.2 Common Stripe Errors &amp; How to Handle Them<br>
+        5.3 Security: Endpoint Scams &amp; Prevention<br>
+        5.4 Security &amp; Idempotency Checks in Our App
+      </div>
+    </div>
+  </div>
+
+  <div class="part-banner">PART 1 — UNDERSTANDING STRIPE</div>
+
+  <h2>1.1 What Stripe Does for You</h2>
+  <ul>
+    <li>Lets you pay easily using your credit card, debit card, or digital wallet.</li>
+    <li>Keeps your card details safe and private—your card number is never stored on our servers.</li>
+    <li>Lets you start a free trial and automatically switches to your chosen plan only when the trial ends.</li>
+    <li>Handles monthly, quarterly, or yearly billing automatically so you never have to pay manually each cycle.</li>
+    <li>Makes it easy to upgrade, switch plans, or cancel anytime—with fair adjustments if you change mid-cycle.</li>
+    <li>Sends you clear receipts and invoices for your records whenever a payment goes through.</li>
+    <li>Gives you a self-service billing page where you can update your card or download past invoices anytime.</li>
+    <li>Checks with your bank if an extra security step is needed, and gently retries if a payment ever hits a temporary issue.</li>
+  </ul>
+
+  <h2>1.2 How Stripe Does That</h2>
+  <p>Behind the scenes, Stripe keeps everything organized using special reference numbers—just like an order number or receipt number. Each reference number starts with a short prefix so you can tell right away what it belongs to:</p>
+
+  <div class="id-item">
+    <p class="id-title">Customer ID — <span class="id-code">cus_...</span></p>
+    <p class="id-desc">Think of this as your billing profile number with Stripe. It links your clinic's name, email, saved card, and past receipts together so you don't have to re-enter your details every time.</p>
+    <div class="io-label">Code Snippet (Input)</div>
+    <pre>const customer = await stripe.customers.create({
+  name: 'Sunrise Family Clinic',
+  email: 'billing@sunrisefamily.com',
+  metadata: { clinicId: 'clinic_01' },
+});</pre>
+    <div class="io-label">Output</div>
+    <pre>{
+  "id": "cus_R9xK2mN8pQ4vL1",
+  "name": "Sunrise Family Clinic",
+  "email": "billing@sunrisefamily.com"
+}</pre>
+  </div>
+
+  <div class="id-item">
+    <p class="id-title">Price ID — <span class="id-code">price_...</span></p>
+    <p class="id-desc">This is the tag for the exact plan and billing schedule you chose—such as Basic Monthly or Pro Yearly. It ensures you are always billed the exact right amount on the right schedule.</p>
+    <div class="io-label">Code Snippet (Input)</div>
+    <pre>const price = await stripe.prices.retrieve('price_1QAbCdEfGhIjKlMn');</pre>
+    <div class="io-label">Output</div>
+    <pre>{
+  "id": "price_1QAbCdEfGhIjKlMn",
+  "currency": "usd",
+  "unit_amount": 1900,
+  "recurring": { "interval": "month" }
+}</pre>
+  </div>
+
+  <div class="id-item">
+    <p class="id-title">Checkout Session ID — <span class="id-code">cs_...</span></p>
+    <p class="id-desc">This is a temporary checkout pass created the moment you open the payment form. It guides your card safely through checkout and confirms when your signup is complete.</p>
+    <div class="io-label">Code Snippet (Input)</div>
+    <pre>const session = await stripe.checkout.sessions.create({
+  ui_mode: 'elements',
+  mode: 'subscription',
+  customer: 'cus_R9xK2mN8pQ4vL1',
+  line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+  return_url: 'https://app.medivoice.com/dashboard/billing/return?session_id={CHECKOUT_SESSION_ID}',
+});</pre>
+    <div class="io-label">Output</div>
+    <pre>{
+  "id": "cs_test_a1B2c3D4e5F6",
+  "status": "open",
+  "client_secret": "cs_test_a1B2c3D4_secret_xYz123"
+}</pre>
+  </div>
+
+  <div class="id-item">
+    <p class="id-title">Payment Method ID — <span class="id-code">pm_...</span></p>
+    <p class="id-desc">Instead of keeping your real card number, Stripe locks your card inside a safe vault and gives it a reference code. That way your card can be charged for renewals without anyone seeing the actual number.</p>
+    <div class="io-label">Code Snippet (Input)</div>
+    <pre>const pm = await stripe.paymentMethods.retrieve('pm_1QCardToken9876');</pre>
+    <div class="io-label">Output</div>
+    <pre>{
+  "id": "pm_1QCardToken9876",
+  "type": "card",
+  "card": { "brand": "visa", "last4": "4242", "exp_month": 12, "exp_year": 2028 }
+}</pre>
+  </div>
+
+  <div class="id-item">
+    <p class="id-title">Subscription ID — <span class="id-code">sub_...</span></p>
+    <p class="id-desc">This is your ongoing membership number. It keeps track of whether you are in a free trial or an active plan, when your next renewal date is, and if you ever choose to upgrade or cancel.</p>
+    <div class="io-label">Code Snippet (Input)</div>
+    <pre>const sub = await stripe.subscriptions.retrieve('sub_1QZyXwVuTsRqPoNm');</pre>
+    <div class="io-label">Output</div>
+    <pre>{
+  "id": "sub_1QZyXwVuTsRqPoNm",
+  "customer": "cus_R9xK2mN8pQ4vL1",
+  "status": "trialing",
+  "cancel_at_period_end": false
+}</pre>
+  </div>
+
+  <div class="id-item">
+    <p class="id-title">Invoice ID — <span class="id-code">in_...</span></p>
+    <p class="id-desc">Every time a free trial ends, a billing cycle renews, or you switch plans, Stripe creates a bill and receipt under an Invoice ID so you always have a clear record of what was paid.</p>
+    <div class="io-label">Code Snippet (Input)</div>
+    <pre>const invoice = await stripe.invoices.retrieve('in_1QZyXw99AaBbCcDd');</pre>
+    <div class="io-label">Output</div>
+    <pre>{
+  "id": "in_1QZyXw99AaBbCcDd",
+  "subscription": "sub_1QZyXwVuTsRqPoNm",
+  "status": "paid",
+  "amount_paid": 1900
+}</pre>
+  </div>
+
+  <h2>1.3 Two Ways to Use Stripe</h2>
+  <p>You can connect Stripe to your application in two main ways, depending on how much control you want over the look and feel of the payment experience:</p>
+
+  <div class="option-card">
+    <p class="option-title">1. Stripe Portal (Stripe-Hosted Page)</p>
+    <p class="id-desc">Stripe gives you a ready-made, secure billing page hosted on Stripe's own website. When a user clicks <strong>Manage Billing</strong> (or goes to pay), they are temporarily taken to Stripe's page where they can update their card, switch plans, cancel, or download past invoices—and then sent right back to your app. It is the fastest way to launch because Stripe builds and maintains the entire billing screen for you.</p>
+    <div class="mockup-wrap">
+      <svg viewBox="0 0 560 220" width="100%" style="max-width: 520px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Browser bar -->
+        <rect x="0" y="0" width="560" height="28" fill="#f1f5f9"/>
+        <circle cx="16" cy="14" r="4.5" fill="#f87171"/>
+        <circle cx="30" cy="14" r="4.5" fill="#fbbf24"/>
+        <circle cx="44" cy="14" r="4.5" fill="#34d399"/>
+        <rect x="65" y="6" width="430" height="16" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="75" y="17" font-family="Consolas, monospace" font-size="9" fill="#475569">https://billing.stripe.com/p/session/test_YWNjdF...</text>
+
+        <!-- Left sidebar (Stripe hosted) -->
+        <rect x="0" y="28" width="180" height="192" fill="#f8fafc"/>
+        <rect x="180" y="28" width="1" height="192" fill="#e2e8f0"/>
+        <circle cx="32" cy="54" r="10" fill="#635bff"/>
+        <text x="48" y="58" font-family="sans-serif" font-size="11" font-weight="700" fill="#0f172a">MediVoice</text>
+        <text x="22" y="84" font-family="sans-serif" font-size="9" fill="#64748b">Manage your MediVoice</text>
+        <text x="22" y="96" font-family="sans-serif" font-size="9" fill="#64748b">subscription &amp; billing.</text>
+        <text x="22" y="198" font-family="sans-serif" font-size="9" font-weight="600" fill="#635bff">&larr; Return to MediVoice</text>
+
+        <!-- Right content (Portal details) -->
+        <text x="200" y="52" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f172a">CURRENT PLAN</text>
+        <rect x="200" y="58" width="336" height="44" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+        <text x="212" y="76" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Basic Plan — $19.00 / month</text>
+        <text x="212" y="91" font-family="sans-serif" font-size="8.5" fill="#64748b">Renews Dec 25, 2026</text>
+        <rect x="448" y="68" width="76" height="22" rx="4" fill="#635bff"/>
+        <text x="462" y="82" font-family="sans-serif" font-size="8.5" font-weight="600" fill="#ffffff">Update plan</text>
+
+        <text x="200" y="122" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f172a">PAYMENT METHOD</text>
+        <rect x="200" y="128" width="336" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+        <text x="212" y="148" font-family="sans-serif" font-size="9.5" fill="#334155">Visa •••• 4242   (Expires 12/2028)</text>
+        <text x="478" y="148" font-family="sans-serif" font-size="8.5" font-weight="600" fill="#635bff">Edit</text>
+
+        <text x="200" y="178" font-family="sans-serif" font-size="10" font-weight="700" fill="#0f172a">INVOICE HISTORY</text>
+        <rect x="200" y="184" width="336" height="26" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+        <text x="212" y="201" font-family="sans-serif" font-size="9" fill="#334155">Nov 25, 2026   •   $19.00   •   Paid</text>
+        <text x="466" y="201" font-family="sans-serif" font-size="8.5" font-weight="600" fill="#635bff">Download</text>
+      </svg>
+      <div class="mockup-caption">Dummy UI preview: Users are temporarily redirected to billing.stripe.com to manage billing.</div>
+    </div>
+  </div>
+
+  <div class="option-card">
+    <p class="option-title">2. Stripe Custom Components (Embedded Inside Your App)</p>
+    <p class="id-desc">Instead of sending users to another website, you place Stripe's secure payment components (such as <code>&lt;PaymentElement /&gt;</code>) directly inside your own pages. Your users stay inside your app's design, colors, and layout from start to finish, while Stripe still safely handles and protects their card details behind the scenes. This is how MediVoice's embedded checkout works.</p>
+    <div class="mockup-wrap">
+      <svg viewBox="0 0 560 230" width="100%" style="max-width: 520px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Browser bar -->
+        <rect x="0" y="0" width="560" height="28" fill="#f1f5f9"/>
+        <circle cx="16" cy="14" r="4.5" fill="#f87171"/>
+        <circle cx="30" cy="14" r="4.5" fill="#fbbf24"/>
+        <circle cx="44" cy="14" r="4.5" fill="#34d399"/>
+        <rect x="65" y="6" width="430" height="16" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="75" y="17" font-family="Consolas, monospace" font-size="9" fill="#0f766e">https://app.medivoice.com/dashboard/billing</text>
+
+        <!-- MediVoice branded wrapper -->
+        <rect x="20" y="38" width="520" height="180" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+        <rect x="20" y="38" width="520" height="34" rx="10" fill="#0d9488"/>
+        <text x="36" y="59" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff">MediVoice Checkout — Basic Plan ($19/mo • 7-Day Free Trial)</text>
+
+        <!-- Embedded Stripe PaymentElement box -->
+        <rect x="36" y="84" width="488" height="84" rx="6" fill="#f8fafc" stroke="#99f6e4" stroke-dasharray="4 2"/>
+        <text x="48" y="99" font-family="sans-serif" font-size="8" font-weight="700" fill="#0f766e">STRIPE EMBEDDED &lt;PaymentElement /&gt; (SECURE IFRAME)</text>
+        <rect x="48" y="106" width="230" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="56" y="121" font-family="Consolas, monospace" font-size="9" fill="#64748b">Card: 4242 •••• •••• 4242</text>
+        <rect x="288" y="106" width="110" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="296" y="121" font-family="Consolas, monospace" font-size="9" fill="#64748b">MM/YY: 12/28</text>
+        <rect x="408" y="106" width="104" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="416" y="121" font-family="Consolas, monospace" font-size="9" fill="#64748b">CVC: 123</text>
+        <text x="48" y="154" font-family="sans-serif" font-size="8" fill="#475569">Card details go straight to Stripe—MediVoice never sees your card number.</text>
+
+        <!-- MediVoice submit button -->
+        <rect x="36" y="178" width="488" height="28" rx="6" fill="#0d9488"/>
+        <text x="208" y="196" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#ffffff">Start 7-Day Free Trial</text>
+      </svg>
+      <div class="mockup-caption">Dummy UI preview: Stripe's card form lives seamlessly inside MediVoice's own page.</div>
+    </div>
+  </div>
+
+  <div class="part-banner">PART 2 — SETUP &amp; SANDBOX BASICS</div>
+
+  <h2>2.1 Before We Write Any Code: Setup</h2>
+  <p>Before writing any code, we need two things in place: the Stripe packages and our basic keys in <code>.env</code>.</p>
+
+  <h3>1. Packages to Install</h3>
+  <div class="setup-box">
+    <pre>npm install stripe @stripe/stripe-js @stripe/react-stripe-js</pre>
+    <ul>
+      <li><code>stripe</code> (<code>^23.1.0</code>) — Runs on our <strong>server</strong> to talk to Stripe securely (create customers, start checkouts, update subscriptions, and verify webhooks).</li>
+      <li><code>@stripe/stripe-js</code> (<code>^9.17.0</code>) — Runs in the <strong>browser</strong> to safely load Stripe's payment scripts.</li>
+      <li><code>@stripe/react-stripe-js</code> (<code>^6.12.0</code>) — Gives us React components like <code>&lt;CheckoutElementsProvider&gt;</code> and <code>&lt;PaymentElement /&gt;</code> to render the card form inside our UI.</li>
+    </ul>
+  </div>
+
+  <h3>2. Most Basic Environment Setup (<code>.env</code>)</h3>
+  <p>Before anything else, we only need two keys in our <code>.env</code> file to connect our app to Stripe:</p>
+  <div class="setup-box">
+    <pre>STRIPE_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...</pre>
+
+    <p style="font-weight: 700; color: #0f172a; margin: 10px 0 3px 0;"><code>STRIPE_SECRET_KEY</code></p>
+    <p style="margin: 0 0 2px 0;">Stripe needs to verify that every server request (like creating a customer or starting a checkout) genuinely comes from your backend and is authorized.</p>
+    <p style="margin: 0 0 10px 0;">For that purpose, we add a secret key (<code>STRIPE_SECRET_KEY</code>) in <code>.env</code> and keep it strictly on the server.</p>
+
+    <p style="font-weight: 700; color: #0f172a; margin: 10px 0 3px 0;"><code>NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code></p>
+    <p style="margin: 0 0 2px 0;">Stripe needs to identify your Stripe account when the user's browser loads the payment form safely.</p>
+    <p style="margin: 0;">For that purpose, we add a publishable key (<code>NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code>) in <code>.env</code> so the frontend can initialize Stripe.</p>
+  </div>
+
+  <h3>3. Required Setup Files</h3>
+  <p>With the packages installed and our two keys in <code>.env</code>, we only need two small setup files—one for the server and one for the browser:</p>
+
+  <div class="setup-box">
+    <p style="font-weight: 700; color: #0f172a; margin: 0 0 6px 0;">File 1: <code>lib/stripe.ts</code> (Server-Side Stripe Client)</p>
+    <pre>import Stripe from 'stripe';
+
+export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);</pre>
+    <ul>
+      <li><strong>Why we need it:</strong> Every time our backend wants to talk to Stripe (create a customer, start a checkout, or check a payment), it needs an authenticated Stripe client.</li>
+      <li><strong>How it works:</strong> It passes <code>STRIPE_SECRET_KEY</code> to <code>new Stripe(...)</code> once and exports <code>stripe</code> so any server route can reuse it.</li>
+      <li><strong>Important rule:</strong> Because it reads <code>STRIPE_SECRET_KEY</code>, this file must <strong>only</strong> be imported in server-side code—never in browser components.</li>
+    </ul>
+  </div>
+
+  <div class="setup-box">
+    <p style="font-weight: 700; color: #0f172a; margin: 0 0 6px 0;">File 2: <code>lib/stripe-client.ts</code> (Browser-Side Stripe Loader)</p>
+    <pre>import { loadStripe } from '@stripe/stripe-js';
+
+export const stripePromise = loadStripe(
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
+);</pre>
+    <ul>
+      <li><strong>Why we need it:</strong> When we render a payment form in the browser, Stripe needs to load its secure script from <code>js.stripe.com</code> so card details never touch our server.</li>
+      <li><strong>How it works:</strong> <code>loadStripe(...)</code> uses <code>NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> to connect the browser to your Stripe account and returns a Promise we pass to Stripe's React provider.</li>
+      <li><strong>Important rule:</strong> Defining <code>stripePromise</code> outside a React component ensures Stripe is loaded only once instead of reloading on every re-render.</li>
+    </ul>
+  </div>
+
+  <h2>2.2 Single-Item (One-Time) Payment Flow &amp; Security</h2>
+  <p>Before jumping into recurring monthly subscriptions, the simplest way to understand Stripe is a <strong>single-item (one-time) payment</strong>—like buying a single $25 consultation or a one-time report. Instead of creating a recurring <code>Subscription</code> (<code>sub_...</code>), Stripe uses <code>mode: 'payment'</code> and creates a one-time <strong>PaymentIntent</strong> (<code>pi_...</code>).</p>
+
+  <h3>Why Start With Single Payments?</h3>
+  <ul>
+    <li>There are no billing cycles, free trials, or renewals to track—the user pays once and gets what they bought.</li>
+    <li>It teaches the exact core pattern used everywhere in Stripe: <strong>Frontend asks Backend &rarr; Backend creates Session &rarr; User pays on Stripe &rarr; Webhook confirms payment</strong>.</li>
+  </ul>
+
+  <h3>Basic Single-Payment Code (Frontend &rarr; Backend &rarr; Webhook)</h3>
+  <div class="setup-box">
+    <p style="font-weight: 700; color: #0f172a; margin: 0 0 6px 0;">1. Frontend (<code>app/buy/page.tsx</code>) — Send Only the Product ID</p>
+    <pre>'use client';
+
+export default function BuyPage() {
+  async function handleBuy() {
+    // Notice: we send ONLY the productId, NEVER the dollar amount!
+    const res = await fetch('/api/pay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: 'consultation' }),
+    });
+    const data = await res.json();
+    window.location.href = data.url;
+  }
+
+  return &lt;button onClick={handleBuy}&gt;Pay $25 Now&lt;/button&gt;;
+}</pre>
+
+    <p style="font-weight: 700; color: #0f172a; margin: 10px 0 6px 0;">2. Backend (<code>app/api/pay/route.ts</code>) — Look Up Price on Server &amp; Create Session</p>
+    <pre>import { NextResponse } from 'next/server';
+import { stripe } from '@/lib/stripe';
+
+// Trusted server-side price list (in cents: 2500 = $25.00)
+const PRODUCTS: Record&lt;string, { name: string; unitAmount: number }&gt; = {
+  consultation: { name: 'Video Consultation', unitAmount: 2500 },
+};
+
+export async function POST(req: Request) {
+  const { productId } = await req.json();
+  const product = PRODUCTS[productId];
+  if (!product) return NextResponse.json({ error: 'Invalid product' }, { status: 400 });
+
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment', // One-time payment (not subscription)
+    line_items: [
+      {
+        price_data: {
+          currency: 'usd',
+          product_data: { name: product.name },
+          unit_amount: product.unitAmount,
+        },
+        quantity: 1,
+      },
+    ],
+    success_url: 'http://localhost:3000/success',
+    cancel_url: 'http://localhost:3000/buy',
+    metadata: { productId },
+  });
+
+  return NextResponse.json({ url: session.url });
+}</pre>
+  </div>
+
+  <h3>Dry Run: Single-Item Payment at Runtime</h3>
+  <div class="dry-step">
+    <p class="dry-step-title">Step 1: Browser sends <code>{ "productId": "consultation" }</code> &rarr; Server looks up <code>2500</code> cents ($25.00)</p>
+    <p class="id-desc">Backend calls <code>stripe.checkout.sessions.create({ mode: 'payment', ... })</code> and Stripe returns:</p>
+    <pre>{
+  "id": "cs_test_single123",
+  "mode": "payment",
+  "payment_intent": "pi_3QSinglePay999",
+  "amount_total": 2500,
+  "url": "https://checkout.stripe.com/c/pay/cs_test_single123"
+}</pre>
+    <p class="id-desc">User pays on Stripe's page, and Stripe fires <code>checkout.session.completed</code> to our webhook with <code>payment_status: "paid"</code> and <code>amount_total: 2500</code>.</p>
+  </div>
+
+  <h3>Security Issues in Single Payments &amp; How We Resolved Them</h3>
+  <div class="callout-note">
+    <p class="callout-note-title">4 Common Security Traps &amp; Our Fixes</p>
+    <ul style="margin-bottom: 0;">
+      <li><strong>1. Price Tampering (User changes $25 to $0.01 in the browser):</strong><br>
+      <em>Issue:</em> If the frontend sent <code>{ price: 2500 }</code>, anyone could open Browser DevTools and change it to <code>1</code> cent.<br>
+      <em>Resolution:</em> The frontend sends only <code>{ productId: 'consultation' }</code>, and the <strong>server</strong> looks up <code>2500</code> cents from its own trusted <code>PRODUCTS</code> map.</li>
+      <li><strong>2. Handling Raw Card Numbers on Your Server:</strong><br>
+      <em>Issue:</em> Accepting card numbers directly in your API puts you under strict PCI compliance and exposes sensitive card data.<br>
+      <em>Resolution:</em> Sending the user to Stripe Checkout (or using <code>&lt;PaymentElement /&gt;</code>) ensures card details go straight to Stripe.</li>
+      <li><strong>3. Fake Visits to <code>/success</code>:</strong><br>
+      <em>Issue:</em> A user could type <code>/success</code> in the URL bar without ever paying.<br>
+      <em>Resolution:</em> Never fulfill an order just because <code>/success</code> loaded—only mark the order paid when the signed <code>checkout.session.completed</code> webhook arrives with <code>payment_status === 'paid'</code>.</li>
+      <li><strong>4. Double-Clicking "Pay Now":</strong><br>
+      <em>Issue:</em> Clicking twice quickly or retrying on slow Wi-Fi could create duplicate charges.<br>
+      <em>Resolution:</em> Disable the button while loading and pass an <code>idempotencyKey</code> to Stripe when creating the session.</li>
+    </ul>
+  </div>
+
+  <h2>2.3 Your First Subscription Flow: Frontend &amp; Backend</h2>
+  <p>Now that our setup files are ready, let's look at the simplest possible flow: a button on a page (frontend) that asks our server (backend) to start a Stripe checkout.</p>
+
+  <h3>1. Basic Frontend File (<code>app/subscribe/page.tsx</code>)</h3>
+  <div class="setup-box">
+    <pre>'use client';
+
+export default function SubscribePage() {
+  async function handleSubscribe() {
+    // 1. Send a request from the browser to our backend
+    const response = await fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'clinic@example.com' }),
+    });
+
+    // 2. Get the checkout URL sent back by our server and open it
+    const data = await response.json();
+    window.location.href = data.url;
+  }
+
+  return (
+    &lt;button onClick={handleSubscribe}&gt;
+      Subscribe Now
+    &lt;/button&gt;
+  );
+}</pre>
+    <p style="font-weight: 700; color: #0f766e; margin: 8px 0 4px 0;">What happens here (in plain English):</p>
+    <p class="id-desc">Think of this page as the <strong>Subscribe Now</strong> button you see on a website. The moment you click it, the page sends a quiet message to our own server saying, <em>"This person wants to subscribe—please prepare a safe checkout for them."</em> Once our server replies with a private Stripe checkout link, your browser takes you straight to the secure payment screen.</p>
+  </div>
+
+  <h3>2. Basic Backend File (<code>app/api/checkout/route.ts</code>)</h3>
+  <div class="setup-box">
+    <pre>import { NextResponse } from 'next/server';
+import { stripe } from '@/lib/stripe';
+
+export async function POST(req: Request) {
+  const { email } = await req.json();
+
+  // 1. Create a Customer profile in Stripe
+  const customer = await stripe.customers.create({
+    email,
+  });
+
+  // 2. Create a Checkout Session for that customer
+  const session = await stripe.checkout.sessions.create({
+    mode: 'subscription',
+    customer: customer.id,
+    line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+    success_url: 'http://localhost:3000/success',
+    cancel_url: 'http://localhost:3000/subscribe',
+  });
+
+  // 3. Send the secure checkout link back to the browser
+  return NextResponse.json({ url: session.url });
+}</pre>
+    <p style="font-weight: 700; color: #0f766e; margin: 8px 0 4px 0;">What happens here (in plain English):</p>
+    <p class="id-desc">Our server acts like a trusted receptionist behind the counter. First, it asks Stripe to open a billing profile for you (your <strong>Customer ID</strong>) using your email. Next, it asks Stripe to prepare a secure checkout pass (your <strong>Checkout Session</strong>) for the plan you chose. Stripe hands back a private, locked checkout link, and our server passes that link to your browser—so you enter your card directly with Stripe, and we never see your card number.</p>
+  </div>
+
+  <h2>2.4 Dry Run: Line-by-Line Walkthrough &amp; Outputs</h2>
+  <p>Let's trace what actually happens at runtime, step by step, with real example values at every single line.</p>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 1 — User clicks "Subscribe Now" (Frontend)</p>
+    <pre>const response = await fetch('/api/checkout', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'clinic@example.com' }),
+});</pre>
+    <p class="id-desc">The browser pauses on <code>await fetch(...)</code> and sends a <code>POST</code> request to our backend with this exact JSON payload:</p>
+    <div class="io-label">Data Sent to Backend</div>
+    <pre>{ "email": "clinic@example.com" }</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 2 — Backend reads the incoming request</p>
+    <pre>const { email } = await req.json();</pre>
+    <p class="id-desc">Our API route unpacks the JSON body sent by the browser.</p>
+    <div class="io-label">Variable Value at This Point</div>
+    <pre>email = "clinic@example.com"</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 3 — Backend creates a Stripe Customer</p>
+    <pre>const customer = await stripe.customers.create({ email });</pre>
+    <p class="id-desc">Our server calls Stripe using our secret key (<code>STRIPE_SECRET_KEY</code>) and asks Stripe to create a new Customer profile for <code>clinic@example.com</code>. Stripe creates the record and returns it:</p>
+    <div class="io-label">Output Returned by Stripe</div>
+    <pre>{
+  "id": "cus_R9xK2mN8pQ4vL1",
+  "object": "customer",
+  "email": "clinic@example.com"
+}</pre>
+    <p class="id-desc">At this point, <code>customer.id</code> holds <code>"cus_R9xK2mN8pQ4vL1"</code>.</p>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 4 — Backend creates a Stripe Checkout Session</p>
+    <pre>const session = await stripe.checkout.sessions.create({
+  mode: 'subscription',
+  customer: customer.id,
+  line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+  success_url: 'http://localhost:3000/success',
+  cancel_url: 'http://localhost:3000/subscribe',
+});</pre>
+    <div class="callout-note">
+      <p class="callout-note-title">Wait — Where Did <code>price_1QAbCdEfGhIjKlMn</code> Come From?</p>
+      <p style="margin: 0 0 6px 0;">Notice we passed a <strong>Price ID</strong> (<code>price_1QAbCdEfGhIjKlMn</code>) even though we haven't created one in our code yet. Here is what it is and how you get it:</p>
+      <ul style="margin-bottom: 0;">
+        <li><strong>What it is:</strong> A Price ID is Stripe's tag for a specific plan and billing schedule (for example, <em>Basic Plan — $19/month</em>). Instead of trusting a dollar amount sent from the browser, our server sends this ID.</li>
+        <li><strong>How we make it:</strong> Log into your <strong>Stripe Dashboard &rarr; Product Catalog &rarr; + Add product</strong>. Give the product a name (like <em>Basic Plan</em>), set the price (<code>$19.00</code>) and billing period (<code>Monthly</code>), and click <strong>Save</strong>. Stripe immediately generates a <code>price_...</code> ID for you to copy.</li>
+        <li><strong>How Stripe uses it:</strong> When we pass <code>price: 'price_1QAbCdEfGhIjKlMn'</code> here, Stripe looks up that Price in your account to know <strong>how much to charge</strong>, <strong>which currency</strong>, and <strong>how often to bill</strong>—and displays that exact plan name and price on the checkout screen.</li>
+      </ul>
+    </div>
+    <ul>
+      <li><code>mode: 'subscription'</code> — Tells Stripe this is a recurring membership, not a one-time purchase.</li>
+      <li><code>customer: customer.id</code> — Links this checkout to <code>"cus_R9xK2mN8pQ4vL1"</code>.</li>
+      <li><code>line_items</code> — Tells Stripe which plan (<code>price_1QAbCdEfGhIjKlMn</code>) and how many (<code>1</code>).</li>
+      <li><code>success_url</code> / <code>cancel_url</code> — Where Stripe should send the user after paying or clicking back.</li>
+    </ul>
+    <div class="io-label">Output Returned by Stripe</div>
+    <pre>{
+  "id": "cs_test_a1B2c3D4e5F6",
+  "object": "checkout.session",
+  "customer": "cus_R9xK2mN8pQ4vL1",
+  "status": "open",
+  "url": "https://checkout.stripe.com/c/pay/cs_test_a1B2c3D4e5F6"
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 5 — Backend sends the Checkout URL to the Frontend</p>
+    <pre>return NextResponse.json({ url: session.url });</pre>
+    <p class="id-desc">Our backend finishes and replies to the browser's <code>fetch()</code> call with HTTP <code>200 OK</code>:</p>
+    <div class="io-label">Response Received by Browser</div>
+    <pre>{
+  "url": "https://checkout.stripe.com/c/pay/cs_test_a1B2c3D4e5F6"
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 6 — Browser opens Stripe Checkout</p>
+    <pre>const data = await response.json();
+window.location.href = data.url;</pre>
+    <p class="id-desc"><code>data.url</code> is <code>"https://checkout.stripe.com/c/pay/cs_test_a1B2c3D4e5F6"</code>. Setting <code>window.location.href</code> navigates the user to Stripe's secure payment page. Once they enter their card and pay, Stripe creates the <strong>Subscription</strong> (<code>sub_...</code>), charges or starts the trial, and redirects them to <code>http://localhost:3000/success</code>.</p>
+  </div>
+
+  <h2>2.5 Catching Payment Updates: A Simple Webhook</h2>
+  <p>What happens if a user finishes paying on Stripe's page, and immediately closes their browser tab before <code>/success</code> loads? Our app would never know they paid!</p>
+  <p>To solve this, Stripe sends a quiet background notification (called a <strong>webhook</strong>) straight to our server the moment payment succeeds. We also add one more key to <code>.env</code>: <code>STRIPE_WEBHOOK_SECRET=whsec_...</code> so our server can verify the message really came from Stripe.</p>
+
+  <h3>Simple Webhook File (<code>app/api/webhook/route.ts</code>)</h3>
+  <div class="setup-box">
+    <pre>import { NextResponse } from 'next/server';
+import { stripe } from '@/lib/stripe';
+
+export async function POST(req: Request) {
+  // 1. Read the raw message body and Stripe's signature header
+  const body = await req.text();
+  const signature = req.headers.get('stripe-signature')!;
+
+  // 2. Verify the message genuinely came from Stripe
+  const event = stripe.webhooks.constructEvent(
+    body,
+    signature,
+    process.env.STRIPE_WEBHOOK_SECRET!
+  );
+
+  // 3. Catch the single event we care about right now
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object;
+    console.log('Payment completed for customer:', session.customer);
+    console.log('New subscription ID:', session.subscription);
+  }
+
+  // 4. Tell Stripe we received it safely
+  return NextResponse.json({ received: true });
+}</pre>
+  </div>
+
+  <h3>Dry Run: What Happens When Stripe Calls Our Webhook</h3>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 1 — User pays, and Stripe sends a POST request to <code>/api/webhook</code></p>
+    <p class="id-desc">The moment the card is approved, Stripe's servers send an HTTP <code>POST</code> request to our <code>/api/webhook</code> endpoint with a special <code>stripe-signature</code> header and a JSON event payload.</p>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 2 — Server reads the raw body &amp; signature</p>
+    <pre>const body = await req.text();
+const signature = req.headers.get('stripe-signature')!;</pre>
+    <p class="id-desc">We use <code>req.text()</code> (not <code>req.json()</code>) because Stripe's security check compares the signature against the exact, untouched text Stripe sent.</p>
+    <div class="io-label">Values at This Point</div>
+    <pre>signature = "t=1764082850,v1=9f8e7d6c5b4a..."
+body      = "{\"id\":\"evt_1QZyYx99AaBbCcDd\",\"type\":\"checkout.session.completed\",...}"</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 3 — Server verifies the signature with <code>constructEvent</code></p>
+    <pre>const event = stripe.webhooks.constructEvent(
+  body,
+  signature,
+  process.env.STRIPE_WEBHOOK_SECRET!
+);</pre>
+    <p class="id-desc">Stripe's SDK checks the <code>signature</code> using our <code>STRIPE_WEBHOOK_SECRET</code> (<code>whsec_...</code>). If someone tried to fake a payment notification, this line immediately throws an error and rejects it. Since it is genuine, it returns the verified <code>event</code> object:</p>
+    <div class="io-label">Verified Event Output</div>
+    <pre>{
+  "id": "evt_1QZyYx99AaBbCcDd",
+  "type": "checkout.session.completed",
+  "data": {
+    "object": {
+      "id": "cs_test_a1B2c3D4e5F6",
+      "customer": "cus_R9xK2mN8pQ4vL1",
+      "subscription": "sub_1QZyXwVuTsRqPoNm",
+      "payment_status": "paid"
+    }
+  }
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 4 — Catching <code>checkout.session.completed</code></p>
+    <pre>if (event.type === 'checkout.session.completed') {
+  const session = event.data.object;
+  console.log('Payment completed for customer:', session.customer);
+  console.log('New subscription ID:', session.subscription);
+}</pre>
+    <p class="id-desc">Because <code>event.type</code> matches <code>"checkout.session.completed"</code>, our code enters the <code>if</code> block and reads the customer and subscription IDs from <code>event.data.object</code>.</p>
+    <div class="io-label">Console Output</div>
+    <pre>Payment completed for customer: cus_R9xK2mN8pQ4vL1
+New subscription ID: sub_1QZyXwVuTsRqPoNm</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 5 — Server replies <code>{ received: true }</code></p>
+    <pre>return NextResponse.json({ received: true });</pre>
+    <p class="id-desc">Returning <code>200 OK</code> with <code>{ "received": true }</code> tells Stripe, <em>"Got it, thank you!"</em> If we don't reply with a <code>200</code> status, Stripe assumes our server missed it and will keep retrying the webhook later.</p>
+  </div>
+
+  <h2>2.6 The Other Way: Custom Form Flow (Embedded Inside Your App)</h2>
+  <p>In the first example, clicking <strong>Subscribe Now</strong> sent the user away to Stripe's own website (<code>session.url</code>). With the <strong>Custom Form Flow</strong>, the user never leaves your website—the card form lives right inside your own page, while Stripe still safely handles all card details behind the scenes.</p>
+
+  <h3>1. Basic Backend File (<code>app/api/custom-checkout/route.ts</code>)</h3>
+  <div class="setup-box">
+    <pre>import { NextResponse } from 'next/server';
+import { stripe } from '@/lib/stripe';
+
+export async function POST(req: Request) {
+  const { email } = await req.json();
+
+  // 1. Create a Customer profile in Stripe
+  const customer = await stripe.customers.create({ email });
+
+  // 2. Create an Embedded Checkout Session (notice ui_mode: 'elements')
+  const session = await stripe.checkout.sessions.create({
+    ui_mode: 'elements',
+    mode: 'subscription',
+    customer: customer.id,
+    line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+    return_url: 'http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}',
+  });
+
+  // 3. Send the clientSecret back (not a redirect URL)
+  return NextResponse.json({ clientSecret: session.client_secret });
+}</pre>
+    <p style="font-weight: 700; color: #0f766e; margin: 8px 0 4px 0;">What changed here (in simple words):</p>
+    <p class="id-desc">Instead of asking Stripe for a full-page link (<code>session.url</code>), we tell Stripe <code>ui_mode: 'elements'</code>. Stripe hands back a private pass called <code>client_secret</code>—think of it like a temporary ticket that unlocks the embedded card form on your own page.</p>
+  </div>
+
+  <h3>2. Basic Frontend File (<code>app/custom-subscribe/page.tsx</code>)</h3>
+  <div class="setup-box">
+    <pre>'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  CheckoutElementsProvider,
+  PaymentElement,
+  useCheckoutElements,
+} from '@stripe/react-stripe-js/checkout';
+import { stripePromise } from '@/lib/stripe-client';
+
+function CardForm() {
+  const checkoutElements = useCheckoutElements();
+
+  async function handlePay(e: React.FormEvent) {
+    e.preventDefault();
+    if (checkoutElements.type !== 'success') return;
+
+    // Sends card details straight to Stripe (never touches our server)
+    await checkoutElements.checkout.confirm();
+  }
+
+  return (
+    &lt;form onSubmit={handlePay}&gt;
+      &lt;PaymentElement /&gt;
+      &lt;button type="submit"&gt;Pay &amp; Subscribe&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+export default function CustomSubscribePage() {
+  const [clientSecret, setClientSecret] = useState&lt;string | null&gt;(null);
+
+  useEffect(() =&gt; {
+    fetch('/api/custom-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'clinic@example.com' }),
+    })
+      .then((res) =&gt; res.json())
+      .then((data) =&gt; setClientSecret(data.clientSecret));
+  }, []);
+
+  if (!clientSecret) return &lt;p&gt;Loading payment form...&lt;/p&gt;;
+
+  return (
+    &lt;CheckoutElementsProvider stripe={stripePromise} options={{ clientSecret }}&gt;
+      &lt;CardForm /&gt;
+    &lt;/CheckoutElementsProvider&gt;
+  );
+}</pre>
+    <p style="font-weight: 700; color: #0f766e; margin: 8px 0 4px 0;">What happens here (in simple words):</p>
+    <p class="id-desc">When the page opens, it quietly asks our server for the <code>clientSecret</code> ticket. Once it arrives, <code>&lt;CheckoutElementsProvider&gt;</code> uses our <code>stripePromise</code> (from <code>lib/stripe-client.ts</code>) to drop Stripe's secure <code>&lt;PaymentElement /&gt;</code> card box right into our page. Even though it looks like part of our website, Stripe actually owns that card box—so when the user clicks <strong>Pay &amp; Subscribe</strong>, their card details go directly to Stripe.</p>
+  </div>
+
+  <h3>Dry Run: What Happens in the Custom Form Flow</h3>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 1 — Page loads and asks our server for a <code>clientSecret</code></p>
+    <p class="id-desc">In <code>app/custom-subscribe/page.tsx</code>, <code>useEffect</code> runs as soon as the page opens:</p>
+    <pre>fetch('/api/custom-checkout', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ email: 'clinic@example.com' }),
+})
+  .then((res) =&gt; res.json())
+  .then((data) =&gt; setClientSecret(data.clientSecret));</pre>
+    <p class="id-desc">On the backend (<code>app/api/custom-checkout/route.ts</code>), our server creates the Customer and Embedded Checkout Session and returns the <code>clientSecret</code>:</p>
+    <pre>const session = await stripe.checkout.sessions.create({
+  ui_mode: 'elements',
+  mode: 'subscription',
+  customer: customer.id,
+  line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+  return_url: 'http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}',
+});
+
+return NextResponse.json({ clientSecret: session.client_secret });</pre>
+    <div class="io-label">Response Received by Browser</div>
+    <pre>{ "clientSecret": "cs_test_a1B2c3D4_secret_xYz123" }</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 2 — Stripe draws the card form inside your page</p>
+    <p class="id-desc">Once <code>clientSecret</code> is saved in state, <code>app/custom-subscribe/page.tsx</code> renders Stripe's provider and card box:</p>
+    <pre>&lt;CheckoutElementsProvider stripe={stripePromise} options={{ clientSecret }}&gt;
+  &lt;CardForm /&gt;
+&lt;/CheckoutElementsProvider&gt;</pre>
+    <p class="id-desc">Inside <code>CardForm</code>, <code>&lt;PaymentElement /&gt;</code> displays the card number, expiry, and CVC inputs right inside your app's design.</p>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 3 — User clicks "Pay &amp; Subscribe"</p>
+    <p class="id-desc">Submitting the form runs <code>handlePay</code> inside <code>app/custom-subscribe/page.tsx</code>:</p>
+    <pre>async function handlePay(e: React.FormEvent) {
+  e.preventDefault();
+  if (checkoutElements.type !== 'success') return;
+
+  await checkoutElements.checkout.confirm();
+}</pre>
+    <p class="id-desc"><code>checkoutElements.checkout.confirm()</code> sends the card details straight to Stripe over an encrypted connection. Your server never sees or touches the card number.</p>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Step 4 — Payment completes &amp; Webhook fires</p>
+    <p class="id-desc">Stripe approves the payment, redirects the user to the <code>return_url</code> we set in <code>app/api/custom-checkout/route.ts</code> (<code>/success?session_id=cs_test_a1B2c3D4e5F6</code>), and sends the <strong>exact same</strong> <code>checkout.session.completed</code> event to <code>app/api/webhook/route.ts</code>:</p>
+    <pre>if (event.type === 'checkout.session.completed') {
+  const session = event.data.object;
+  console.log('Payment completed for customer:', session.customer);
+  console.log('New subscription ID:', session.subscription);
+}</pre>
+  </div>
+
+  <div class="part-banner">PART 3 — COMPLETE END-TO-END FLOW (WITH DATABASE)</div>
+
+  <h2>3.1 Complete End-to-End Flow (Frontend &rarr; Backend &rarr; Stripe &rarr; Webhook &rarr; DB)</h2>
+  <p>Now that you understand the basics, let's connect all the pieces together—including a simple database—so you can see the full journey of a payment from button click to saving the active plan in your database.</p>
+
+  <h3>1. Basic Database Schema (<code>prisma/schema.prisma</code>)</h3>
+  <div class="setup-box">
+    <pre>model User {
+  id               String  @id @default(cuid())
+  email            String  @unique
+  stripeCustomerId String? @unique
+  subscriptionId   String? @unique
+  planStatus       String  @default("free")
+}</pre>
+    <p class="id-desc">Every user starts with <code>planStatus = "free"</code>. Once they pay, our webhook will update their <code>stripeCustomerId</code>, <code>subscriptionId</code>, and set <code>planStatus = "active"</code>.</p>
+  </div>
+
+  <h3>2. Frontend: Request Checkout &amp; Show Payment Form (<code>app/checkout/page.tsx</code>)</h3>
+  <div class="setup-box">
+    <pre>'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  CheckoutElementsProvider,
+  PaymentElement,
+  useCheckoutElements,
+} from '@stripe/react-stripe-js/checkout';
+import { stripePromise } from '@/lib/stripe-client';
+
+function PaymentForm() {
+  const checkoutElements = useCheckoutElements();
+
+  async function handlePay(e: React.FormEvent) {
+    e.preventDefault();
+    if (checkoutElements.type !== 'success') return;
+
+    // Sends card details directly to Stripe
+    await checkoutElements.checkout.confirm();
+  }
+
+  return (
+    &lt;form onSubmit={handlePay}&gt;
+      &lt;PaymentElement /&gt;
+      &lt;button type="submit"&gt;Subscribe&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+export default function CheckoutPage() {
+  const [clientSecret, setClientSecret] = useState&lt;string | null&gt;(null);
+
+  useEffect(() =&gt; {
+    fetch('/api/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: 'user_123', email: 'alex@example.com' }),
+    })
+      .then((res) =&gt; res.json())
+      .then((data) =&gt; setClientSecret(data.clientSecret));
+  }, []);
+
+  if (!clientSecret) return &lt;p&gt;Loading checkout...&lt;/p&gt;;
+
+  return (
+    &lt;CheckoutElementsProvider stripe={stripePromise} options={{ clientSecret }}&gt;
+      &lt;PaymentForm /&gt;
+    &lt;/CheckoutElementsProvider&gt;
+  );
+}</pre>
+  </div>
+
+  <h3>3. Backend: Create Customer, Create Session &amp; Save Customer ID (<code>app/api/checkout/route.ts</code>)</h3>
+  <div class="setup-box">
+    <pre>import { NextResponse } from 'next/server';
+import { stripe } from '@/lib/stripe';
+import { prisma } from '@/lib/prisma';
+
+export async function POST(req: Request) {
+  const { userId, email } = await req.json();
+
+  // 1. Check if this user already has a Stripe Customer ID in our DB
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  let customerId = user?.stripeCustomerId;
+
+  if (!customerId) {
+    const customer = await stripe.customers.create({ email });
+    customerId = customer.id;
+
+    // Save the new Customer ID in our DB
+    await prisma.user.update({
+      where: { id: userId },
+      data: { stripeCustomerId: customerId },
+    });
+  }
+
+  // 2. Create the Embedded Checkout Session
+  const session = await stripe.checkout.sessions.create({
+    ui_mode: 'elements',
+    mode: 'subscription',
+    customer: customerId,
+    line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+    return_url: 'http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}',
+    metadata: { userId },
+  });
+
+  // 3. Return clientSecret to the frontend
+  return NextResponse.json({ clientSecret: session.client_secret });
+}</pre>
+  </div>
+
+  <h3>4. Webhook: Catch Payment &amp; Update the Database (<code>app/api/webhook/route.ts</code>)</h3>
+  <div class="setup-box">
+    <pre>import { NextResponse } from 'next/server';
+import { stripe } from '@/lib/stripe';
+import { prisma } from '@/lib/prisma';
+
+export async function POST(req: Request) {
+  const body = await req.text();
+  const signature = req.headers.get('stripe-signature')!;
+
+  const event = stripe.webhooks.constructEvent(
+    body,
+    signature,
+    process.env.STRIPE_WEBHOOK_SECRET!
+  );
+
+  // When Stripe finishes the payment, update the user's row in our DB
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object as any;
+    const userId = session.metadata.userId;
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        subscriptionId: session.subscription,
+        planStatus: 'active',
+      },
+    });
+  }
+
+  return NextResponse.json({ received: true });
+}</pre>
+  </div>
+
+  <h3>How the Request Travels End-to-End (The Whole Picture)</h3>
+  <p>Now let's break the whole journey into three parts—<strong>Frontend &rarr; Backend &rarr; Webhook</strong>—picking up the exact code pieces from above so you can see how each part hands off to the next.</p>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Part 1: Frontend (<code>app/checkout/page.tsx</code>) — Ask for a Ticket &amp; Show the Card Form</p>
+    <p class="id-desc">First, as soon as the checkout page opens, the browser sends the user's ID and email to our backend:</p>
+    <pre>fetch('/api/checkout', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ userId: 'user_123', email: 'alex@example.com' }),
+})
+  .then((res) =&gt; res.json())
+  .then((data) =&gt; setClientSecret(data.clientSecret));</pre>
+    <p class="id-desc">Once the backend replies with <code>clientSecret</code>, the frontend unlocks Stripe's card form right inside the page. When the user clicks <strong>Subscribe</strong>, <code>checkout.confirm()</code> sends their card straight to Stripe:</p>
+    <pre>&lt;CheckoutElementsProvider stripe={stripePromise} options={{ clientSecret }}&gt;
+  &lt;PaymentForm /&gt;   {/* Inside: await checkoutElements.checkout.confirm(); */}
+&lt;/CheckoutElementsProvider&gt;</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Part 2: Backend (<code>app/api/checkout/route.ts</code>) — Prepare Customer, Create Session &amp; Save ID</p>
+    <p class="id-desc">Our backend receives <code>{ userId, email }</code> and checks the database. If the user doesn't have a Stripe Customer ID yet, it creates one and saves it in the <code>User</code> table:</p>
+    <pre>if (!customerId) {
+  const customer = await stripe.customers.create({ email });
+  customerId = customer.id;
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { stripeCustomerId: customerId },
+  });
+}</pre>
+    <p class="id-desc">Next, it creates the Stripe Checkout Session, attaches <code>metadata: { userId }</code> so we remember who this payment belongs to, and sends <code>clientSecret</code> back to the frontend:</p>
+    <pre>const session = await stripe.checkout.sessions.create({
+  ui_mode: 'elements',
+  mode: 'subscription',
+  customer: customerId,
+  line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+  return_url: 'http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}',
+  metadata: { userId },
+});
+
+return NextResponse.json({ clientSecret: session.client_secret });</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Part 3: Webhook (<code>app/api/webhook/route.ts</code>) — Confirm Payment &amp; Update the DB</p>
+    <p class="id-desc">After the user submits their card on the frontend, Stripe processes the payment and calls our webhook in the background. First, our webhook verifies the message genuinely came from Stripe:</p>
+    <pre>const event = stripe.webhooks.constructEvent(
+  body,
+  signature,
+  process.env.STRIPE_WEBHOOK_SECRET!
+);</pre>
+    <p class="id-desc">Then it checks for <code>checkout.session.completed</code>, reads the <code>userId</code> we attached earlier in <code>metadata</code>, and updates that user's row in our database to <code>planStatus: 'active'</code>:</p>
+    <pre>if (event.type === 'checkout.session.completed') {
+  const session = event.data.object as any;
+  const userId = session.metadata.userId;
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      subscriptionId: session.subscription,
+      planStatus: 'active',
+    },
+  });
+}</pre>
+  </div>
+
+  <div class="part-banner">PART 4 — MANAGING SUBSCRIPTIONS &amp; INVOICES</div>
+
+  <h2>4.1 Other Things You Can Do With a Subscription</h2>
+  <p>Once a user is subscribed, they aren't stuck on one plan forever. Stripe gives you simple functions to <strong>update</strong> a plan, <strong>cancel/delete</strong> a subscription, and <strong>read invoices</strong>—and sends webhooks for each one so your database always stays in sync.</p>
+
+  <h3>1. Updating a Subscription (Upgrading or Downgrading) — Live Dry Run</h3>
+  <div class="setup-box">
+    <p class="id-desc">Suppose user <code>user_123</code> is currently on Basic (<code>sub_1QZyXwVuTsRqPoNm</code>) and clicks <strong>Upgrade to Pro</strong>. Let's run it and watch what happens at each line:</p>
+    <pre>// 1. Fetch the current subscription to find its item ID (si_...)
+const sub = await stripe.subscriptions.retrieve('sub_1QZyXwVuTsRqPoNm');
+const itemId = sub.items.data[0].id;
+console.log('Found item ID:', itemId);
+
+// 2. Swap the item's price to the Pro Plan Price ID
+const updated = await stripe.subscriptions.update('sub_1QZyXwVuTsRqPoNm', {
+  items: [{ id: itemId, price: 'price_1QProMonthlyXxYyZz' }],
+  proration_behavior: 'always_invoice',
+});
+console.log('Updated subscription:', updated.id, updated.status);</pre>
+    <div class="io-label">Runtime Output Returned by Stripe</div>
+    <pre>Found item ID: si_R9xL8pQ2mN4vK1
+Updated subscription: sub_1QZyXwVuTsRqPoNm active
+
+// Full `updated` object from Stripe:
+{
+  "id": "sub_1QZyXwVuTsRqPoNm",
+  "status": "active",
+  "items": {
+    "data": [{ "id": "si_R9xL8pQ2mN4vK1", "price": { "id": "price_1QProMonthlyXxYyZz" } }]
+  }
+}</pre>
+    <p class="id-desc">Notice why we fetched <code>sub</code> first: Stripe needs <code>si_R9xL8pQ2mN4vK1</code> to know <em>which</em> item to replace, and <code>proration_behavior: 'always_invoice'</code> immediately bills the price difference.</p>
+    <div class="io-label">Webhook Runtime Log &amp; DB Result</div>
+    <pre>// Stripe sends `customer.subscription.updated`:
+const sub = event.data.object as any;
+console.log('Webhook received:', event.type, sub.id, sub.status);
+
+await prisma.user.update({
+  where: { subscriptionId: sub.id },
+  data: { planStatus: sub.status },
+});</pre>
+    <pre>// Console + DB Row After:
+Webhook received: customer.subscription.updated sub_1QZyXwVuTsRqPoNm active
+DB User { id: "user_123", subscriptionId: "sub_1QZyXwVuTsRqPoNm", planStatus: "active" }</pre>
+  </div>
+
+  <h3>2. Deleting / Canceling a Subscription — Live Dry Run</h3>
+  <div class="setup-box">
+    <p class="id-desc">Now suppose <code>user_123</code> clicks <strong>Cancel Subscription</strong>. Here is what happens at runtime for both options:</p>
+    <pre>// Option A: Cancel at the end of the current billing period
+const scheduled = await stripe.subscriptions.update('sub_1QZyXwVuTsRqPoNm', {
+  cancel_at_period_end: true,
+});
+console.log('Scheduled cancel:', scheduled.cancel_at_period_end, scheduled.status);
+
+// Option B: Cancel immediately right now
+const canceled = await stripe.subscriptions.cancel('sub_1QZyXwVuTsRqPoNm');
+console.log('Canceled immediately:', canceled.id, canceled.status);</pre>
+    <div class="io-label">Runtime Output Returned by Stripe</div>
+    <pre>// Option A output:
+Scheduled cancel: true active   (User keeps access until period ends)
+
+// Option B output:
+Canceled immediately: sub_1QZyXwVuTsRqPoNm canceled</pre>
+    <div class="io-label">Webhook Runtime Log &amp; DB Result</div>
+    <pre>// When the subscription actually ends, Stripe sends `customer.subscription.deleted`:
+const sub = event.data.object as any;
+console.log('Webhook received:', event.type, sub.id);
+
+await prisma.user.update({
+  where: { subscriptionId: sub.id },
+  data: { planStatus: 'canceled' },
+});</pre>
+    <pre>// Console + DB Row After:
+Webhook received: customer.subscription.deleted sub_1QZyXwVuTsRqPoNm
+DB User { id: "user_123", subscriptionId: "sub_1QZyXwVuTsRqPoNm", planStatus: "canceled" }</pre>
+  </div>
+
+  <h3>3. Invoices (Receipts &amp; Renewal Payments) — Live Dry Run</h3>
+  <div class="setup-box">
+    <p class="id-desc">When <code>user_123</code> opens their <strong>Billing History</strong> page, our backend asks Stripe for their invoices using their Customer ID (<code>cus_R9xK2mN8pQ4vL1</code>):</p>
+    <pre>const invoices = await stripe.invoices.list({
+  customer: 'cus_R9xK2mN8pQ4vL1',
+  limit: 2,
+});
+console.log('Invoices found:', invoices.data.length);</pre>
+    <div class="io-label">Runtime Output Returned by Stripe</div>
+    <pre>Invoices found: 2
+{
+  "data": [
+    {
+      "id": "in_1QZyXw99AaBbCcDd",
+      "amount_paid": 5000,
+      "status": "paid",
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_.../test_123"
+    },
+    {
+      "id": "in_1QAbCd11EeFfGgHh",
+      "amount_paid": 1900,
+      "status": "paid",
+      "hosted_invoice_url": "https://invoice.stripe.com/i/acct_.../test_456"
+    }
+  ]
+}</pre>
+    <p class="id-desc">And at the end of the month, when Stripe automatically tries to charge the user's card for renewal, one of two webhooks fires:</p>
+    <div class="io-label">Webhook Runtime Log &amp; DB Result (Renewal Success vs. Card Declined)</div>
+    <pre>// Case 1: Renewal card charge succeeds
+if (event.type === 'invoice.payment_succeeded') {
+  const invoice = event.data.object as any;
+  console.log('Paid invoice:', invoice.id, 'for customer:', invoice.customer);
+  await prisma.user.update({
+    where: { stripeCustomerId: invoice.customer },
+    data: { planStatus: 'active' },
+  });
+}
+
+// Case 2: Renewal card charge fails (expired or insufficient funds)
+if (event.type === 'invoice.payment_failed') {
+  const invoice = event.data.object as any;
+  console.log('Payment failed for invoice:', invoice.id, 'customer:', invoice.customer);
+  await prisma.user.update({
+    where: { stripeCustomerId: invoice.customer },
+    data: { planStatus: 'past_due' },
+  });
+}</pre>
+    <pre>// Console + DB Row After (if card declined):
+Payment failed for invoice: in_1QNew99XxYyZz customer: cus_R9xK2mN8pQ4vL1
+DB User { id: "user_123", stripeCustomerId: "cus_R9xK2mN8pQ4vL1", planStatus: "past_due" }</pre>
+  </div>
+
+  <div class="part-banner">PART 5 — EXTRA CAPABILITIES &amp; ERROR HANDLING</div>
+
+  <h2>5.1 More Options &amp; Useful Webhook Events</h2>
+  <p>Once your core checkout and subscription sync are working, Stripe gives you many extra options you can turn on whenever your app grows.</p>
+
+  <h3>1. More Things You Can Do With Invoices</h3>
+  <div class="setup-box">
+    <p class="id-desc"><strong>A. Give users a PDF receipt or hosted bill page:</strong> Every invoice object returned by Stripe already includes two ready-made links you can show in your UI:</p>
+    <pre>const invoice = await stripe.invoices.retrieve('in_1QZyXw99AaBbCcDd');
+console.log('Receipt page:', invoice.hosted_invoice_url);
+console.log('PDF download:', invoice.invoice_pdf);</pre>
+    <pre>// Output:
+Receipt page: https://invoice.stripe.com/i/acct_.../test_123
+PDF download: https://pay.stripe.com/invoice/.../pdf</pre>
+
+    <p class="id-desc"><strong>B. Charge a draft invoice immediately:</strong> By default, Stripe leaves a new renewal/proration invoice as a <code>draft</code> for ~1 hour before charging it. If you want to collect payment right away, finalize and pay it:</p>
+    <pre>await stripe.invoices.finalizeInvoice('in_1QDraft123');
+const paid = await stripe.invoices.pay('in_1QDraft123');
+console.log('Status after pay:', paid.status); // "paid"</pre>
+
+    <p class="id-desc"><strong>C. Void an unpaid invoice:</strong> If a user cancels before paying an open bill, void it so Stripe stops retrying their card:</p>
+    <pre>const voided = await stripe.invoices.voidInvoice('in_1QOpen456');
+console.log('Status after void:', voided.status); // "void"</pre>
+  </div>
+
+  <h3>2. Other Useful Webhook Events</h3>
+  <div class="setup-box">
+    <p class="id-desc"><strong>A. <code>customer.subscription.trial_will_end</code> (3-Day Trial Reminder):</strong> Stripe sends this event 3 days before a free trial ends so you can email the user before their first charge:</p>
+    <pre>if (event.type === 'customer.subscription.trial_will_end') {
+  const sub = event.data.object as any;
+  console.log('Trial ending soon for customer:', sub.customer);
+  // Send friendly reminder email here
+}</pre>
+
+    <p class="id-desc"><strong>B. <code>invoice.created</code> (New Bill Drafted):</strong> Fires the moment Stripe drafts a new invoice—useful if you want to finalize and charge it immediately:</p>
+    <pre>if (event.type === 'invoice.created') {
+  const invoice = event.data.object as any;
+  if (invoice.status === 'draft') {
+    await stripe.invoices.finalizeInvoice(invoice.id);
+    await stripe.invoices.pay(invoice.id);
+  }
+}</pre>
+
+    <p class="id-desc"><strong>C. <code>charge.refunded</code> (Refund Issued):</strong> If you refund a user (using <code>stripe.refunds.create({ payment_intent: 'pi_...' })</code> or the Dashboard), Stripe notifies your webhook so you can update your database:</p>
+    <pre>if (event.type === 'charge.refunded') {
+  const charge = event.data.object as any;
+  console.log('Refunded amount (cents):', charge.amount_refunded);
+}</pre>
+
+    <p class="id-desc"><strong>D. <code>customer.updated</code> &amp; <code>payment_method.attached</code>:</strong> Fires whenever a user changes their billing email or saves a new card in the Stripe Portal, so you can keep their email or card summary up to date.</p>
+  </div>
+
+  <h3>3. Extra Features You Can Turn On With One Line</h3>
+  <div class="setup-box">
+    <p class="id-desc"><strong>A. Promo &amp; Discount Codes + Automatic Tax:</strong> Add two simple flags inside <code>stripe.checkout.sessions.create(...)</code> to let users enter coupon codes and let Stripe calculate local sales tax/VAT automatically:</p>
+    <pre>const session = await stripe.checkout.sessions.create({
+  ui_mode: 'elements',
+  mode: 'subscription',
+  customer: customerId,
+  line_items: [{ price: 'price_1QAbCdEfGhIjKlMn', quantity: 1 }],
+  allow_promotion_codes: true,          // Shows a coupon code box
+  automatic_tax: { enabled: true },     // Calculates tax automatically
+  return_url: 'http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}',
+});</pre>
+
+    <p class="id-desc"><strong>B. Self-Service Billing Portal:</strong> Generate a one-time link so users can update their card, switch plans, or download past invoices on Stripe's hosted portal:</p>
+    <pre>const portal = await stripe.billingPortal.sessions.create({
+  customer: 'cus_R9xK2mN8pQ4vL1',
+  return_url: 'http://localhost:3000/billing',
+});
+console.log('Portal URL:', portal.url);</pre>
+    <pre>// Output:
+Portal URL: https://billing.stripe.com/p/session/test_YWNjdF...</pre>
+  </div>
+
+  <h2>5.2 What Can Go Wrong? Common Stripe Errors &amp; How to Handle Them</h2>
+  <p>When real users start paying, networks drop, cards expire, and environment keys get misconfigured. Below is a detailed look at what actually happens at runtime for each common Stripe error, what Stripe returns, and how your frontend and backend should handle it gracefully.</p>
+
+  <div class="dry-step">
+    <p class="dry-step-title">1. Card Declined / Expired / Insufficient Funds (Frontend)</p>
+    <p class="id-desc"><strong>What happens at runtime:</strong> The user fills in their card inside <code>&lt;PaymentElement /&gt;</code> and clicks <strong>Subscribe</strong>. Stripe sends the card straight to the customer's bank. If the card has expired, has insufficient funds, or the bank blocks it, Stripe does <em>not</em> throw a crash—instead, <code>checkout.confirm()</code> resolves with an object where <code>result.type === 'error'</code>.</p>
+    <p class="id-desc"><strong>Why it matters:</strong> If you forget to check <code>result.type === 'error'</code> and reset <code>isSubmitting</code> back to <code>false</code>, the user's button stays stuck on <em>"Processing..."</em> forever and they never know why their payment failed.</p>
+    <p class="id-desc"><strong>How to handle it:</strong> Check <code>result.type === 'error'</code>, display Stripe's human-friendly <code>result.error.message</code> (for example, <em>"Your card has insufficient funds."</em>) above the form, and re-enable the submit button so they can try a different card:</p>
+    <pre>const result = await checkoutElements.checkout.confirm();
+if (result.type === 'error') {
+  // Example message from Stripe: "Your card was declined."
+  setErrorMessage(result.error.message || 'Your card was declined. Please try another.');
+  setIsSubmitting(false);
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">2. Wrong Price ID or Customer ID (<code>StripeInvalidRequestError</code>)</p>
+    <p class="id-desc"><strong>What happens at runtime:</strong> Your backend calls <code>stripe.checkout.sessions.create()</code>, and Stripe immediately rejects it with HTTP <code>400</code> and an error like <code>No such price: 'price_1QAbCd...'</code> or <code>No such customer: 'cus_...'</code>. This almost always happens for one of two reasons: (a) you copied a Test-mode Price ID while using a Live-mode <code>STRIPE_SECRET_KEY</code> (or vice versa), or (b) an environment variable in <code>.env</code> is missing or has a typo.</p>
+    <p class="id-desc"><strong>Why it matters:</strong> Without a <code>try / catch</code> block, an unhandled Stripe error crashes the API route with a raw <code>500</code> error, and the frontend gets stuck waiting for a <code>clientSecret</code> that never arrives.</p>
+    <p class="id-desc"><strong>How to handle it:</strong> Wrap every server-side Stripe call in <code>try / catch</code>. Log the detailed <code>err.type</code> and <code>err.message</code> on your server so you can debug it, while returning a clean, safe JSON error to the browser:</p>
+    <pre>try {
+  const session = await stripe.checkout.sessions.create({ ... });
+  return NextResponse.json({ clientSecret: session.client_secret });
+} catch (err: any) {
+  console.error('Stripe error:', err.type, err.message);
+  return NextResponse.json({ error: 'Unable to start checkout. Please try again.' }, { status: 400 });
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">3. Wrong or Missing API Key (<code>StripeAuthenticationError</code>)</p>
+    <p class="id-desc"><strong>What happens at runtime:</strong> Every request from your server to Stripe fails with <code>401 Unauthorized</code> and <code>Invalid API Key provided</code>. On the frontend, if <code>NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> is missing or doesn't match the same Stripe account as <code>STRIPE_SECRET_KEY</code>, <code>&lt;PaymentElement /&gt;</code> refuses to load.</p>
+    <p class="id-desc"><strong>How to handle it:</strong> Check <code>.env</code> and make sure both keys come from the <strong>exact same Stripe account and mode</strong>: Test mode pairs <code>sk_test_...</code> with <code>pk_test_...</code>, and Live mode pairs <code>sk_live_...</code> with <code>pk_live_...</code>. Restart your dev server after editing <code>.env</code>.</p>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">4. Webhook Signature Failed (<code>StripeSignatureVerificationError</code>)</p>
+    <p class="id-desc"><strong>What happens at runtime:</strong> Stripe sends a webhook to <code>POST /api/webhook</code>, and <code>stripe.webhooks.constructEvent()</code> throws <code>No signatures found matching the expected signature for payload</code>. The #1 cause is using <code>await req.json()</code> instead of <code>await req.text()</code>—parsing and re-stringifying JSON changes whitespace, which breaks Stripe's cryptographic hash! The #2 cause is using a Dashboard <code>whsec_...</code> secret while testing locally with the Stripe CLI (<code>stripe listen</code> gives its own local <code>whsec_...</code>).</p>
+    <p class="id-desc"><strong>How to handle it:</strong> Always read the untouched raw body with <code>await req.text()</code>, wrap <code>constructEvent()</code> in <code>try / catch</code>, and return HTTP <code>400</code> if verification fails:</p>
+    <pre>try {
+  const body = await req.text(); // MUST be raw text, never req.json()
+  const signature = req.headers.get('stripe-signature')!;
+  const event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+} catch (err: any) {
+  console.error('Webhook signature failed:', err.message);
+  return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 400 });
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">5. Double-Clicks &amp; Duplicate Requests</p>
+    <p class="id-desc"><strong>What happens at runtime:</strong> A user on slow Wi-Fi clicks <strong>Subscribe</strong> twice in a row, or their browser retries a timed-out request. Without protection, your backend could call <code>stripe.customers.create()</code> twice, leaving orphaned Customer records in Stripe.</p>
+    <p class="id-desc"><strong>How to handle it:</strong> Protect both sides. On the frontend, disable the button immediately when <code>isSubmitting</code> becomes <code>true</code>. On the backend, pass a unique <code>idempotencyKey</code>—if Stripe receives the same key twice within 24 hours, it safely returns the exact same object instead of creating a second one:</p>
+    <pre>const customer = await stripe.customers.create(
+  { email },
+  { idempotencyKey: `user-customer-${userId}` }
+);</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">6. Too Many Requests (<code>StripeRateLimitError</code> — HTTP 429)</p>
+    <p class="id-desc"><strong>What happens at runtime:</strong> If your dashboard calls <code>stripe.subscriptions.retrieve()</code> every time a user refreshes a page, high traffic will hit Stripe's per-second API limit and Stripe will start rejecting requests with <code>429 Too Many Requests</code>.</p>
+    <p class="id-desc"><strong>How to handle it:</strong> Keep your own database (<code>User.planStatus</code>) as the fast read layer for normal page loads, and let Stripe's webhooks update your database in the background whenever something actually changes.</p>
+  </div>
+
+  <h2>5.3 Security: Where Your Endpoints Can Be Scammed &amp; How We Prevent It</h2>
+  <p>Because payment endpoints directly control who gets paid access, attackers routinely test them for loopholes using Browser DevTools, Postman, or automated scripts. Below is every weak spot an attacker looks for—and how our API endpoints shut each one down.</p>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Scam 1: Price Manipulation on Checkout (<code>POST /api/pay</code> or <code>/api/checkout</code>)</p>
+    <p class="id-desc"><strong>How the scam works:</strong> If a developer writes a checkout API that reads <code>{ amount: 2500 }</code> from the browser, an attacker doesn't even need to hack your server—they simply open Chrome DevTools or Postman and send <code>{ "amount": 1 }</code> ($0.01) or <code>{ "amount": 0 }</code>. Stripe would happily charge them 1 cent for your $50 Pro plan.</p>
+    <p class="id-desc"><strong>How our endpoint prevents it:</strong> Our API <strong>never accepts a dollar amount or price from the browser</strong>. The frontend only sends a product name or plan ID (like <code>"consultation"</code>), and our server looks up the real price—or real <code>price_...</code> ID—from a trusted server-side list. If the ID isn't in our list, the server rejects it with <code>400</code>:</p>
+    <pre>// Browser sends only { productId: "consultation" } — server decides the real price:
+const product = PRODUCTS[productId];
+if (!product) return NextResponse.json({ error: 'Invalid product' }, { status: 400 });</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Scam 2: Forged Webhook Requests (<code>POST /api/webhook</code>)</p>
+    <p class="id-desc"><strong>How the scam works:</strong> Your <code>/api/webhook</code> route has to be reachable on the public internet so Stripe can call it. A scammer can discover that URL and send their own fake <code>POST</code> request with <code>"type": "checkout.session.completed"</code> and their own <code>userId</code> in <code>metadata</code>, tricking your database into setting <code>planStatus = "active"</code> without paying a dime.</p>
+    <p class="id-desc"><strong>How our endpoint prevents it:</strong> Every real request from Stripe carries a cryptographic <code>stripe-signature</code> header signed with your secret <code>whsec_...</code> key. Our webhook calls <code>stripe.webhooks.constructEvent()</code> before touching the database. Because the scammer doesn't know your <code>STRIPE_WEBHOOK_SECRET</code>, they cannot forge a valid signature—the call throws an error and returns <code>400</code>:</p>
+    <pre>const event = stripe.webhooks.constructEvent(
+  body,
+  signature,
+  process.env.STRIPE_WEBHOOK_SECRET!
+); // Instantly rejects any forged request before our DB code ever runs</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Scam 3: Fake <code>/success</code> URL Visits</p>
+    <p class="id-desc"><strong>How the scam works:</strong> Beginners sometimes put database-activation code inside the <code>/success</code> page (for example, <em>"When <code>/success</code> loads, mark the user as paid"</em>). An attacker simply types <code>https://yourapp.com/success</code> into their browser address bar and gets instant Pro access for free.</p>
+    <p class="id-desc"><strong>How our app prevents it:</strong> Our <code>/success</code> page is <strong>display-only</strong>—it never writes to the database. Only the signature-verified <code>POST /api/webhook</code> endpoint updates <code>planStatus = "active"</code> after Stripe confirms the money was actually authorized.</p>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Scam 4: Account Hijacking / IDOR on Checkout, Cancel, or Invoices</p>
+    <p class="id-desc"><strong>How the scam works:</strong> In our simplified sandbox examples, we passed <code>{ userId: "user_123" }</code> from the frontend so you could see the data flow clearly. In a real production app, if an endpoint trusts <code>userId</code> or <code>subscriptionId</code> from the request body, an attacker could send <code>{ "userId": "user_999" }</code> to cancel a competitor's subscription or download another user's private invoices.</p>
+    <p class="id-desc"><strong>How production endpoints prevent it:</strong> Never trust a <code>userId</code>, <code>customerId</code>, or <code>subscriptionId</code> sent from the browser. Always read the currently logged-in user from your secure server-side auth session (e.g., <code>const session = await getAuth();</code>) and only allow operations on <em>their own</em> database record.</p>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">Scam 5: Exposing Secret Keys in Browser Code or Git</p>
+    <p class="id-desc"><strong>How the scam works:</strong> If <code>STRIPE_SECRET_KEY</code> (<code>sk_live_...</code>) is accidentally prefixed with <code>NEXT_PUBLIC_</code>, imported in a <code>'use client'</code> component, or committed to GitHub, anyone can view it in the browser's Network/Sources tab and gain full control over your Stripe account—creating refunds, stealing customer lists, or canceling subscriptions.</p>
+    <p class="id-desc"><strong>How our setup prevents it:</strong> Only <code>NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> (<code>pk_...</code>, which is designed to be public and can only tokenize cards) is exposed to the browser. <code>STRIPE_SECRET_KEY</code> and <code>STRIPE_WEBHOOK_SECRET</code> stay in <code>.env</code> (gitignored) and are only ever read inside server-side API routes.</p>
+  </div>
+
+  <h2>5.4 Security &amp; Idempotency Checks Applied in Our App</h2>
+  <p>Below is a concise reference of the exact security and idempotency checks enforced across our billing API routes and Stripe webhook handler. Database queries and Stripe SDK calls are abbreviated as comments so you can focus purely on the guards.</p>
+
+  <div class="dry-step">
+    <p class="dry-step-title">1. Authentication, Role Authorization &amp; Clinic Ownership</p>
+    <p class="id-desc"><strong>Where:</strong> All <code>/api/billing/*</code> routes (<code>checkout</code>, <code>portal</code>, <code>subscription</code>, <code>subscription/cancel</code>).</p>
+    <p class="id-desc"><strong>What it prevents:</strong> Unauthenticated access and IDOR (attackers passing another clinic's <code>clinicId</code>, <code>customerId</code>, or <code>subscriptionId</code>).</p>
+    <pre>// Resolve authenticated user &amp; verify clinic admin role from server session
+const { clinic } = await getClinicAdmin();
+
+// All subsequent operations are scoped strictly to clinic.id (never client-supplied IDs)</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">2. Strict Input Validation &amp; Server-Side Price Lookup</p>
+    <p class="id-desc"><strong>Where:</strong> <code>POST /api/billing/checkout</code>, <code>GET /api/billing/checkout</code>, and <code>PATCH /api/billing/subscription</code>.</p>
+    <p class="id-desc"><strong>What it prevents:</strong> Client-side price tampering, invalid plan/interval enums, and malformed session IDs.</p>
+    <pre>// Validate request body with Zod; throws 400 VALIDATION_ERROR on invalid input
+const { plan, interval } = checkoutSchema.parse(body);
+
+// Resolve trusted server-side Stripe Price ID (never accept prices from client)
+const priceId = STRIPE_PRICES[plan][interval];
+
+// On GET /api/billing/checkout: validate session_id prefix before calling Stripe
+if (!sessionId || !sessionId.startsWith('cs_')) {
+  throw new AppError('Valid session_id query parameter is required.', 400, 'INVALID_SESSION_ID');
+}
+// ... Stripe operation: retrieve checkout session</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">3. Subscription State &amp; Customer Existence Guards</p>
+    <p class="id-desc"><strong>Where:</strong> <code>createCheckoutSession</code>, <code>POST /api/billing/portal</code>, <code>PATCH /api/billing/subscription</code>, and <code>POST /api/billing/subscription/cancel</code>.</p>
+    <p class="id-desc"><strong>What it prevents:</strong> Creating duplicate active subscriptions for one clinic, opening a billing portal without a Stripe customer, or modifying/canceling an already-canceled subscription.</p>
+    <pre>// Checkout: block if clinic already has a non-canceled subscription
+// ... DB operation: find existing subscription by clinicId
+if (existingSubscription &amp;&amp; existingSubscription.status !== SUBSCRIPTION_STATUS.CANCELED) {
+  throw new AppError('Your clinic already has a subscription record.', 409, 'SUBSCRIPTION_RECORD_EXISTS');
+}
+
+// Billing Portal: require an existing Stripe customer ID
+if (!clinic.stripeCustomerId) {
+  throw new AppError('No active billing customer record found for this clinic.', 404, 'BILLING_CUSTOMER_NOT_FOUND');
+}
+
+// Update / Cancel: require an active (non-canceled) subscription
+// ... DB operation: find existing subscription by clinicId
+if (!subscription || subscription.status === SUBSCRIPTION_STATUS.CANCELED) {
+  throw new AppError('No active subscription found.', 404, 'SUBSCRIPTION_NOT_FOUND');
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">4. Stripe API Idempotency Keys (Double-Click &amp; Retry Protection)</p>
+    <p class="id-desc"><strong>Where:</strong> <code>getOrCreateStripeCustomer</code> and <code>createCheckoutSession</code>.</p>
+    <p class="id-desc"><strong>What it prevents:</strong> Duplicate Stripe customers or duplicate Checkout sessions when users double-click or networks retry.</p>
+    <pre>// Customer creation: reuse DB customerId first, otherwise pass deterministic idempotencyKey
+if (clinic.stripeCustomerId) {
+  return clinic.stripeCustomerId;
+}
+// ... Stripe operation: stripe.customers.create(payload, {
+//   idempotencyKey: `clinic-customer-${clinic.id}`
+// })
+
+// Checkout session: deterministic key per clinic + plan + interval
+// ... Stripe operation: stripe.checkout.sessions.create(payload, {
+//   idempotencyKey: `checkout_${clinicId}_${plan}_${interval}`
+// })
+if (!session.client_secret) {
+  throw new AppError('Unable to initialize checkout.', 500, 'CHECKOUT_INITIALIZATION_FAILED');
+}</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">5. Webhook Signature Verification</p>
+    <p class="id-desc"><strong>Where:</strong> <code>POST /api/webhook/stripe</code>.</p>
+    <p class="id-desc"><strong>What it prevents:</strong> Forged webhook payloads from unauthenticated callers.</p>
+    <pre>// Read raw untouched body (never req.json()) and check signature header + secret
+const body = await req.text();
+const signature = req.headers.get('stripe-signature');
+
+if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) {
+  throw new AppError('Missing webhook signature or secret.', 400, 'INVALID_WEBHOOK_SIGNATURE');
+}
+
+// Cryptographically verify payload; throws StripeSignatureVerificationError if tampered
+const event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET);</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">6. Webhook Idempotency &amp; Retry-Safe Completion Tracking</p>
+    <p class="id-desc"><strong>Where:</strong> <code>POST /api/webhook/stripe</code> using the <code>WebhookEvent</code> model.</p>
+    <p class="id-desc"><strong>What it prevents:</strong> Re-executing side effects (such as finalizing/paying invoices) on duplicate Stripe deliveries, while still allowing retries if a previous attempt failed mid-way.</p>
+    <pre>// 1. Reject only if this stripeEventId was already fully processed (processedAt !== null)
+// ... DB operation: findUnique WebhookEvent by stripeEventId
+if (existingEvent?.processedAt) {
+  throw new AppError(`Duplicate webhook event: ${event.id}`, 409, 'DUPLICATE_WEBHOOK_EVENT');
+}
+
+// 2. Record event receipt with processedAt: null before running handlers
+// ... DB operation: upsert WebhookEvent (processedAt: null)
+
+// 3. ... Handle Stripe event (DB &amp; Stripe operations)
+
+// 4. Mark processedAt: new Date() only after all handlers succeed
+// ... DB operation: update WebhookEvent set processedAt = new Date()</pre>
+  </div>
+
+  <div class="dry-step">
+    <p class="dry-step-title">7. Uniform Error Boundary (No Internal Leaks)</p>
+    <p class="id-desc"><strong>Where:</strong> Every API route <code>catch</code> block.</p>
+    <p class="id-desc"><strong>What it prevents:</strong> Leaking raw database errors, Stripe internals, or stack traces to clients.</p>
+    <pre>} catch (error: unknown) {
+  // Translates AppError, ZodError, Prisma errors (e.g. P2002), and StripeError uniformly
+  return handleApiError(error);
+}</pre>
+  </div>
+</body>
+</html>

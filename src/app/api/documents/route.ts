@@ -1,0 +1,38 @@
+import { NextResponse } from 'next/server';
+import { getClinicAdmin } from '@/lib/auth/get-clinic-admin';
+import { handleApiError } from '@/lib/errors/handle-api-errors';
+import { listClinicDocuments } from '@/lib/rag/documents';
+import { documentsQuerySchema } from '@/lib/validations/knowledge';
+
+export async function GET(req: Request) {
+  try {
+    // 1. Authentication & Authorization
+    const { clinic } = await getClinicAdmin();
+
+    // 2. Input Validation (Zod)
+    const { searchParams } = new URL(req.url);
+    const query = documentsQuerySchema.parse({
+      skip: searchParams.get('skip') ?? undefined,
+      take: searchParams.get('take') ?? undefined,
+      search: searchParams.get('search') ?? undefined,
+      status: searchParams.get('status') ?? undefined,
+      sortBy: searchParams.get('sortBy') ?? undefined,
+      sortOrder: searchParams.get('sortOrder') ?? undefined,
+    });
+
+    // 3. Business Logic / Database Operations
+    const { documents, total } = await listClinicDocuments({
+      clinicId: clinic.id,
+      ...query,
+    });
+
+    // 4. Return Uniform Success
+    return NextResponse.json({
+      success: true,
+      documents,
+      total,
+    });
+  } catch (error: unknown) {
+    return handleApiError(error);
+  }
+}
