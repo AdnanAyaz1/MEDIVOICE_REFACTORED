@@ -21,7 +21,7 @@ export * from './useKnowledgeDocuments';
 export * from './useAppointments';
 export * from './useCalls';
 export * from './usePatients';
-export * from './useAnalytics';
+export * from './useDashboardOverview';
 export * from './useUploadDocumentForm';
 export * from './useTopNavbar';
 export * from './useTableSearch';

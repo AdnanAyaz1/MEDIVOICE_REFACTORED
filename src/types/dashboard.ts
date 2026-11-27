@@ -120,6 +120,50 @@ export interface DataTableProps<T extends object> {
   className?: string;
 }
 
+export interface DashboardOverviewStats {
+  totalCalls: number;
+  completedCalls: number;
+  totalPatients: number;
+  avgDuration: number;
+  totalAppointments: number;
+  totalDocuments: number;
+}
+
+export interface DashboardOverviewCardsProps {
+  stats: DashboardOverviewStats;
+}
+
+export interface RecentCallsCardProps {
+  calls: import('./calls').Call[];
+}
+
+export interface UpcomingAppointmentsCardProps {
+  appointments: Appointment[];
+}
+
+export interface PeakHourItem {
+  hour: string;
+  calls: number;
+}
+
+export interface DashboardTodayStats {
+  callsToday: number;
+  appointmentsToday: number;
+  totalDocuments: number;
+}
+
+export interface PeakHoursChartProps {
+  data: PeakHourItem[];
+}
+
+export interface TodaySummaryCardProps {
+  today: DashboardTodayStats;
+}
+
+export interface PerformanceGridCardProps {
+  stats: DashboardOverviewStats;
+}
+
 // ── Calendar Types ──────────────────────────────────────────
 import type { Appointment } from './appointments';
 export type { Appointment };
@@ -133,6 +177,50 @@ export interface PageHeaderProps {
   accent?: boolean;
   actions?: React.ReactNode;
   className?: string;
+}
+
+export interface DashboardOverviewStats {
+  totalCalls: number;
+  completedCalls: number;
+  totalPatients: number;
+  avgDuration: number;
+  totalAppointments: number;
+  totalDocuments: number;
+}
+
+export interface DashboardOverviewCardsProps {
+  stats: DashboardOverviewStats;
+}
+
+export interface RecentCallsCardProps {
+  calls: import('./calls').Call[];
+}
+
+export interface UpcomingAppointmentsCardProps {
+  appointments: Appointment[];
+}
+
+export interface PeakHourItem {
+  hour: string;
+  calls: number;
+}
+
+export interface DashboardTodayStats {
+  callsToday: number;
+  appointmentsToday: number;
+  totalDocuments: number;
+}
+
+export interface PeakHoursChartProps {
+  data: PeakHourItem[];
+}
+
+export interface TodaySummaryCardProps {
+  today: DashboardTodayStats;
+}
+
+export interface PerformanceGridCardProps {
+  stats: DashboardOverviewStats;
 }
 
 

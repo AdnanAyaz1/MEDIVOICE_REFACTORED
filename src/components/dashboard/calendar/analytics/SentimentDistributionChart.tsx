@@ -4,6 +4,7 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  Cell,
   CartesianGrid,
   XAxis,
   YAxis,
@@ -14,14 +15,19 @@ import {
   ANALYTICS_PIE_TOOLTIP_STYLE,
   ANALYTICS_AXIS_TICK_STYLE,
   ANALYTICS_GRID_STROKE,
+  SENTIMENT_CHART_COLORS,
 } from '@/constants';
 import type { SentimentDistributionChartProps } from '@/types';
 
 export function SentimentDistributionChart({ data }: SentimentDistributionChartProps) {
+  const getColor = (name: string, index: number) =>
+    SENTIMENT_CHART_COLORS[name.toLowerCase()] ??
+    ANALYTICS_COLORS[index % ANALYTICS_COLORS.length];
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-6">
       <h3 className="text-sm font-semibold text-slate-900 mb-4">Sentiment Distribution</h3>
-      <div className="h-48 flex items-center justify-center">
+      <div className="h-64 flex items-center justify-center">
         {data.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} layout="vertical">
@@ -34,12 +40,31 @@ export function SentimentDistributionChart({ data }: SentimentDistributionChartP
                 width={80}
               />
               <Tooltip contentStyle={ANALYTICS_PIE_TOOLTIP_STYLE} />
-              <Bar dataKey="value" fill={ANALYTICS_COLORS[1]} radius={[0, 6, 6, 0]} />
+              <Bar dataKey="value" radius={[0, 6, 6, 0]}>
+                {data.map((item, index) => (
+                  <Cell
+                    key={`sentiment-${item.name}`}
+                    fill={getColor(item.name, index)}
+                  />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         ) : (
           <p className="text-xs text-slate-400">No sentiment data yet</p>
         )}
+      </div>
+      <div className="flex flex-wrap gap-3 mt-2">
+        {data.map((item, i) => (
+          <div key={item.name} className="flex items-center gap-1.5">
+            <span
+              className="w-2.5 h-2.5 rounded-full"
+              style={{ backgroundColor: getColor(item.name, i) }}
+            />
+            <span className="text-[11px] text-slate-600 capitalize">{item.name}</span>
+            <span className="text-[11px] font-semibold text-slate-900">{item.value}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

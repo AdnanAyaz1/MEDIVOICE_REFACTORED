@@ -13,11 +13,24 @@ export const ANALYTICS_PAGE_VARIANTS: Variants = {
 
 export const ANALYTICS_COLORS = [
   '#0d9488',
-  '#14b8a6',
-  '#5eead4',
-  '#99f6e4',
-  '#ccfbf1',
+  '#3b82f6',
+  '#f59e0b',
+  '#f43f5e',
+  '#64748b',
 ] as const;
+
+export const OUTCOME_CHART_COLORS: Record<string, string> = {
+  completed: '#10b981',
+  transferred: '#3b82f6',
+  missed: '#f43f5e',
+  failed: '#64748b',
+};
+
+export const SENTIMENT_CHART_COLORS: Record<string, string> = {
+  positive: '#10b981',
+  neutral: '#64748b',
+  negative: '#f43f5e',
+};
 
 export const ANALYTICS_TOOLTIP_STYLE = {
   borderRadius: '12px',
