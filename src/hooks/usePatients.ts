@@ -1,110 +1,156 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api-client';
-import { buildTableQueryString } from '@/lib/table-query';
 import type { Patient, PatientsListResponse } from '@/types';
-import { useTablePagination } from './useTablePagination';
-import type { SortDirection } from './useTableSort';
-
-const INITIAL_PAGE_SIZE = 15;
-const INITIAL_BATCH_SIZE = INITIAL_PAGE_SIZE * 4;
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function usePatients() {
+  const searchParams = useSearchParams();
+
+  const search = searchParams.get('search') ?? '';
+  const sortBy = searchParams.get('sortBy') ?? '';
+  const sortOrder = searchParams.get('sortOrder') ?? '';
+
+  const page = Number(searchParams.get('page')) || 1;
+
+  const [pageSize, setPageSize] = useState(10);
   const [patients, setPatients] = useState<Patient[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [loadedCount, setLoadedCount] = useState(0);
+  const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<string | null>(null);
-  const [sortOrder, setSortOrder] = useState<SortDirection>(null);
-  const requestIdRef = useRef(0);
+  const batchSize = pageSize * 4;
 
-  const buildQuery = useCallback(
-    (skip: number, take: number) =>
-      buildTableQueryString({
-        skip,
-        take,
-        search: searchQuery,
-        sortBy,
-        sortOrder,
-      }),
-    [searchQuery, sortBy, sortOrder]
-  );
+  // Stores records at their actual positions.
+  const cacheRef = useRef<Patient[]>([]);
 
-  const fetchPatients = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    setIsLoading(true);
-    const data = await api.get<PatientsListResponse>(
-      `/api/patients?${buildQuery(0, INITIAL_BATCH_SIZE)}`,
-      {
-        errorMessage: 'Failed to load patients.',
-      }
-    );
+  // Tracks which filters the cache belongs to.
+  const cacheKeyRef = useRef('');
 
-    if (requestId !== requestIdRef.current) return;
-
-    if (data) {
-      const list = data.patients ?? [];
-      setPatients(list);
-      setLoadedCount(list.length);
-      setTotalCount(data.total ?? list.length);
-    }
-
-    setIsLoading(false);
-  }, [buildQuery]);
-
-  const fetchMorePatients = useCallback(
-    async (skip: number, take: number) => {
-      const requestId = requestIdRef.current;
-      const data = await api.get<PatientsListResponse>(
-        `/api/patients?${buildQuery(skip, take)}`,
-        {
-          errorMessage: 'Failed to load more patients.',
-        }
-      );
-
-      if (requestId !== requestIdRef.current) return;
-
-      if (data?.patients?.length) {
-        setPatients((prev) => [...prev, ...data.patients]);
-        setLoadedCount((prev) => prev + data.patients.length);
-        setTotalCount(data.total ?? 0);
-      }
-    },
-    [buildQuery]
-  );
-
-  const pagination = useTablePagination({
-    items: patients,
-    totalCount,
-    loadedCount,
-    initialPageSize: INITIAL_PAGE_SIZE,
-    onFetchMore: fetchMorePatients,
-  });
-  const { resetPage } = pagination;
+  // Tracks the currently active API request.
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    resetPage();
-    void fetchPatients();
-  }, [resetPage, fetchPatients]);
+    const filtersKey = JSON.stringify({
+      search,
+      sortBy,
+      sortOrder,
+      pageSize,
+    });
 
-  const handleSort = useCallback((nextSortBy: string | null, nextSortOrder: SortDirection) => {
-    setSortBy(nextSortBy);
-    setSortOrder(nextSortOrder);
-  }, []);
+    // Cancel the previous request.
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+
+    // Reset cache when filters or sorting change.
+    if (cacheKeyRef.current !== filtersKey) {
+      cacheRef.current = [];
+      cacheKeyRef.current = filtersKey;
+      setTotal(0);
+    }
+
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = page * pageSize;
+
+    // Check whether the requested page is already cached.
+    const cachedRecords = cacheRef.current.slice(startIndex, endIndex);
+
+    if (
+      total > 0 &&
+      startIndex < total &&
+      cachedRecords.length === Math.min(pageSize, total - startIndex) &&
+      cachedRecords.every(Boolean)
+    ) {
+      setPatients(cachedRecords);
+      setIsLoading(false);
+      return;
+    }
+
+    // Handle pages beyond the available records.
+    if (total > 0 && startIndex >= total) {
+      setPatients([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+
+    // Find the batch required by the selected page.
+    const batchStart = Math.floor(startIndex / batchSize) * batchSize;
+
+    // Create a new request controller.
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    async function fetchPatients() {
+      try {
+        const params = new URLSearchParams({
+          skip: String(batchStart),
+          take: String(batchSize),
+        });
+
+        if (search) params.set('search', search);
+
+        if (sortBy && ['asc', 'desc'].includes(sortOrder)) {
+          params.set('sortBy', sortBy);
+          params.set('sortOrder', sortOrder);
+        }
+
+        const data = await api.get<PatientsListResponse>(
+          `/api/patients?${params.toString()}`,
+          {
+            errorMessage: 'Failed to load patients.',
+            signal: controller.signal,
+          }
+        );
+
+        // Ignore aborted or outdated responses.
+        if (!data || controller.signal.aborted || abortControllerRef.current !== controller) {
+          return;
+        }
+
+        // Store records at their actual positions.
+        (data.patients ?? []).forEach((patient, index) => {
+          cacheRef.current[batchStart + index] = patient;
+        });
+
+        setTotal(data.total ?? 0);
+
+        // Display only the currently requested page.
+        setPatients(cacheRef.current.slice(startIndex, endIndex));
+      } catch (error) {
+        // Aborted requests are expected.
+        if (!controller.signal.aborted) {
+          throw error;
+        }
+      } finally {
+        // Only the latest request can update loading state.
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void fetchPatients();
+
+    // Abort the request when dependencies change or component unmounts.
+    return () => {
+      controller.abort();
+    };
+  }, [page, search, sortBy, sortOrder, pageSize]);
 
   const openAddModal = useCallback(() => setIsAddOpen(true), []);
   const closeAddModal = useCallback(() => setIsAddOpen(false), []);
 
   const handlePatientCreated = useCallback((newPatient: Patient) => {
-    setPatients((prev) => [newPatient, ...prev]);
-    setLoadedCount((prev) => prev + 1);
-    setTotalCount((prev) => prev + 1);
-  }, []);
+    cacheRef.current = [newPatient, ...cacheRef.current];
+    setPatients((prev) => [newPatient, ...prev].slice(0, pageSize));
+    setTotal((prev) => prev + 1);
+  }, [pageSize]);
 
   const handleViewPatient = useCallback((patient: Patient) => {
     setSelectedPatient(patient);
@@ -125,20 +171,24 @@ export function usePatients() {
     );
 
     if (data?.deleted) {
+      cacheRef.current = cacheRef.current.filter((item) => item?.id !== patient.id);
       setPatients((prev) => prev.filter((item) => item.id !== patient.id));
-      setLoadedCount((prev) => Math.max(0, prev - 1));
-      setTotalCount((prev) => Math.max(0, prev - 1));
+      setTotal((prev) => Math.max(0, prev - 1));
       setSelectedPatient((prev) => (prev?.id === patient.id ? null : prev));
     }
   }, []);
 
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  const showCount = (page - 1) * pageSize + patients.length;
+
   return {
     patients,
-    paginatedPatients: pagination.paginatedItems,
-    pagination,
+    total,
+    totalPages,
     isLoading,
-    handleSearch: setSearchQuery,
-    handleSort,
+    showCount,
+    pageSize,
+    setPageSize,
     selectedPatient,
     isAddOpen,
     openAddModal,
@@ -147,6 +197,5 @@ export function usePatients() {
     handleViewPatient,
     closePatientModal,
     handleDeletePatient,
-    refetchPatients: fetchPatients,
   };
 }

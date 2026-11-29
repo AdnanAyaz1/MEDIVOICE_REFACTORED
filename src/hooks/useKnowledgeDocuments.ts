@@ -1,107 +1,157 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api-client';
-import { buildTableQueryString } from '@/lib/table-query';
 import type {
   Document,
   DocumentsListResponse,
   IngestDocumentResponse,
 } from '@/types';
-import { useTablePagination } from './useTablePagination';
-import type { SortDirection } from './useTableSort';
-
-const INITIAL_PAGE_SIZE = 15;
-const INITIAL_BATCH_SIZE = INITIAL_PAGE_SIZE * 4;
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function useKnowledgeDocuments() {
+  const searchParams = useSearchParams();
+
+  const search = searchParams.get('search') ?? '';
+  const status = searchParams.get('status') ?? '';
+  const sortBy = searchParams.get('sortBy') ?? '';
+  const sortOrder = searchParams.get('sortOrder') ?? '';
+
+  const page = Number(searchParams.get('page')) || 1;
+
+  const [pageSize, setPageSize] = useState(10);
   const [documents, setDocuments] = useState<Document[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
-  const [loadedCount, setLoadedCount] = useState(0);
+  const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [sortBy, setSortBy] = useState<string | null>(null);
-  const [sortOrder, setSortOrder] = useState<SortDirection>(null);
-  const requestIdRef = useRef(0);
+  const batchSize = pageSize * 4;
 
-  const buildQuery = useCallback(
-    (skip: number, take: number) =>
-      buildTableQueryString({
-        skip,
-        take,
-        search: searchQuery,
-        filters: { status: statusFilter },
-        sortBy,
-        sortOrder,
-      }),
-    [searchQuery, statusFilter, sortBy, sortOrder]
-  );
+  // Stores records at their actual positions.
+  const cacheRef = useRef<Document[]>([]);
 
-  const fetchDocuments = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    setIsLoading(true);
-    const data = await api.get<DocumentsListResponse>(
-      `/api/documents?${buildQuery(0, INITIAL_BATCH_SIZE)}`,
-      {
-        errorMessage: 'Failed to load documents.',
-      }
-    );
+  // Tracks which filters the cache belongs to.
+  const cacheKeyRef = useRef('');
 
-    if (requestId !== requestIdRef.current) return;
-
-    if (data) {
-      const list = data.documents ?? [];
-      setDocuments(list);
-      setLoadedCount(list.length);
-      setTotalCount(data.total ?? list.length);
-    }
-
-    setIsLoading(false);
-  }, [buildQuery]);
-
-  const fetchMoreDocuments = useCallback(
-    async (skip: number, take: number) => {
-      const requestId = requestIdRef.current;
-      const data = await api.get<DocumentsListResponse>(
-        `/api/documents?${buildQuery(skip, take)}`,
-        {
-          errorMessage: 'Failed to load more documents.',
-        }
-      );
-
-      if (requestId !== requestIdRef.current) return;
-
-      if (data?.documents?.length) {
-        setDocuments((prev) => [...prev, ...data.documents]);
-        setLoadedCount((prev) => prev + data.documents.length);
-        setTotalCount(data.total ?? 0);
-      }
-    },
-    [buildQuery]
-  );
-
-  const pagination = useTablePagination({
-    items: documents,
-    totalCount,
-    loadedCount,
-    initialPageSize: INITIAL_PAGE_SIZE,
-    onFetchMore: fetchMoreDocuments,
-  });
-  const { resetPage } = pagination;
+  // Tracks the currently active API request.
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    resetPage();
-    void fetchDocuments();
-  }, [resetPage, fetchDocuments]);
+    const filtersKey = JSON.stringify({
+      search,
+      status,
+      sortBy,
+      sortOrder,
+      pageSize,
+    });
 
-  const handleSort = useCallback((nextSortBy: string | null, nextSortOrder: SortDirection) => {
-    setSortBy(nextSortBy);
-    setSortOrder(nextSortOrder);
-  }, []);
+    // Cancel the previous request.
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+
+    // Reset cache when filters or sorting change.
+    if (cacheKeyRef.current !== filtersKey) {
+      cacheRef.current = [];
+      cacheKeyRef.current = filtersKey;
+      setTotal(0);
+    }
+
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = page * pageSize;
+
+    // Check whether the requested page is already cached.
+    const cachedRecords = cacheRef.current.slice(startIndex, endIndex);
+
+    if (
+      total > 0 &&
+      startIndex < total &&
+      cachedRecords.length === Math.min(pageSize, total - startIndex) &&
+      cachedRecords.every(Boolean)
+    ) {
+      setDocuments(cachedRecords);
+      setIsLoading(false);
+      return;
+    }
+
+    // Handle pages beyond the available records.
+    if (total > 0 && startIndex >= total) {
+      setDocuments([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+
+    // Find the batch required by the selected page.
+    const batchStart = Math.floor(startIndex / batchSize) * batchSize;
+
+    // Create a new request controller.
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    async function fetchDocuments() {
+      try {
+        const params = new URLSearchParams({
+          skip: String(batchStart),
+          take: String(batchSize),
+        });
+
+        if (search) params.set('search', search);
+
+        if (status && status !== 'all') {
+          params.set('status', status);
+        }
+
+        if (sortBy && ['asc', 'desc'].includes(sortOrder)) {
+          params.set('sortBy', sortBy);
+          params.set('sortOrder', sortOrder);
+        }
+
+        const data = await api.get<DocumentsListResponse>(
+          `/api/documents?${params.toString()}`,
+          {
+            errorMessage: 'Failed to load documents.',
+            signal: controller.signal,
+          }
+        );
+
+        // Ignore aborted or outdated responses.
+        if (!data || controller.signal.aborted || abortControllerRef.current !== controller) {
+          return;
+        }
+
+        // Store records at their actual positions.
+        (data.documents ?? []).forEach((doc, index) => {
+          cacheRef.current[batchStart + index] = doc;
+        });
+
+        setTotal(data.total ?? 0);
+
+        // Display only the currently requested page.
+        setDocuments(cacheRef.current.slice(startIndex, endIndex));
+      } catch (error) {
+        // Aborted requests are expected.
+        if (!controller.signal.aborted) {
+          throw error;
+        }
+      } finally {
+        // Only the latest request can update loading state.
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void fetchDocuments();
+
+    // Abort the request when dependencies change or component unmounts.
+    return () => {
+      controller.abort();
+    };
+  }, [page, search, status, sortBy, sortOrder, pageSize]);
 
   const openUploadModal = useCallback(() => setIsUploadOpen(true), []);
   const closeUploadModal = useCallback(() => setIsUploadOpen(false), []);
@@ -136,10 +186,10 @@ export function useKnowledgeDocuments() {
       createdAt: new Date().toISOString(),
     };
 
-    setDocuments((prev) => [newDoc, ...prev]);
-    setLoadedCount((prev) => prev + 1);
-    setTotalCount((prev) => prev + 1);
-  }, []);
+    cacheRef.current = [newDoc, ...cacheRef.current];
+    setDocuments((prev) => [newDoc, ...prev].slice(0, pageSize));
+    setTotal((prev) => prev + 1);
+  }, [pageSize]);
 
   const handleViewDocument = useCallback((doc: Document) => {
     setSelectedDocument(doc);
@@ -149,14 +199,17 @@ export function useKnowledgeDocuments() {
     void doc;
   }, []);
 
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  const showCount = (page - 1) * pageSize + documents.length;
+
   return {
     documents,
-    paginatedDocuments: pagination.paginatedItems,
-    pagination,
+    total,
+    totalPages,
     isLoading,
-    handleSearch: setSearchQuery,
-    handleStatusFilter: setStatusFilter,
-    handleSort,
+    showCount,
+    pageSize,
+    setPageSize,
     selectedDocument,
     setSelectedDocument,
     isUploadOpen,
@@ -165,6 +218,5 @@ export function useKnowledgeDocuments() {
     handleUploadDocument,
     handleViewDocument,
     handleDeleteDocument,
-    refetchDocuments: fetchDocuments,
   };
 }

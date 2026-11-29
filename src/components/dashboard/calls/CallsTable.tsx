@@ -13,17 +13,13 @@ import { TableRowActions } from '@/components/ui/tables/TableRowActions';
 
 export function CallsTable({
   calls,
-  onSort,
   isLoading = false,
   onView,
   onDelete,
 }: CallsTableProps) {
   return (
     <TableContainer>
-      <TableHead
-        columns={CALLS_TABLE_COLUMNS}
-        onSort={onSort}
-      />
+      <TableHead columns={CALLS_TABLE_COLUMNS} />
 
       <TableBody
         items={calls}
@@ -87,8 +83,8 @@ export function CallsTable({
 
               <TableCell align="right">
                 <TableRowActions
-                  onView={() => onView(call)}
-                  onDelete={() => onDelete(call)}
+                  onView={onView ? () => onView(call) : undefined}
+                  onDelete={onDelete ? () => onDelete(call) : undefined}
                 />
               </TableCell>
             </>

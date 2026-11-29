@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/dashboard/PageHeader';
 import { KnowledgeBaseTable, UploadDocumentModal } from '@/components/dashboard/knowledge';
 import { Button } from '@/components/ui/button';
 import { TableFilter } from '@/components/ui/filter';
-import { TablePagination } from '@/components/ui/pagination';
+import { Pagination } from '@/components/ui/pagination';
 import { SearchBar } from '@/components/ui/search';
 import {
   DOCUMENT_COLUMN_FILTERS,
@@ -16,12 +16,13 @@ import { useKnowledgeDocuments } from '@/hooks/useKnowledgeDocuments';
 
 export default function KnowledgePage() {
   const {
-    paginatedDocuments,
-    pagination,
+    documents,
+    total,
+    totalPages,
     isLoading,
-    handleSearch,
-    handleStatusFilter,
-    handleSort,
+    showCount,
+    pageSize,
+    setPageSize,
     isUploadOpen,
     openUploadModal,
     closeUploadModal,
@@ -53,34 +54,28 @@ export default function KnowledgePage() {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <SearchBar
-          onSearch={handleSearch}
-          placeholder="Search documents..."
-        />
+        <SearchBar placeholder="Search documents..." />
 
         <TableFilter
           label="Status"
+          paramKey="status"
           options={DOCUMENT_COLUMN_FILTERS[0].options}
-          onFilter={handleStatusFilter}
         />
       </div>
 
       <KnowledgeBaseTable
-        documents={paginatedDocuments}
-        onSort={handleSort}
+        documents={documents}
         isLoading={isLoading}
         onView={handleViewDocument}
         onDelete={handleDeleteDocument}
       />
 
-      <TablePagination
-        currentPage={pagination.currentPage}
-        totalPages={pagination.totalPages}
-        totalItems={pagination.totalItems}
-        pageSize={pagination.pageSize}
-        isFetchingMore={pagination.isFetchingMore}
-        onPageChange={pagination.goToPage}
-        onPageSizeChange={pagination.changePageSize}
+      <Pagination
+        totalPages={totalPages}
+        shownCount={showCount}
+        totalCount={total}
+        pageSize={pageSize}
+        onPageSizeChange={setPageSize}
       />
 
       <UploadDocumentModal

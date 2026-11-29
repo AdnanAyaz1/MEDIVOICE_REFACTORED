@@ -13,17 +13,13 @@ import { TableRowActions } from '@/components/ui/tables/TableRowActions';
 
 export function AppointmentsTable({
   appointments,
-  onSort,
   isLoading = false,
   onView,
   onCancel,
 }: AppointmentsTableProps) {
   return (
     <TableContainer>
-      <TableHead
-        columns={APPOINTMENTS_TABLE_COLUMNS}
-        onSort={onSort}
-      />
+      <TableHead columns={APPOINTMENTS_TABLE_COLUMNS} />
 
       <TableBody
         items={appointments}

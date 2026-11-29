@@ -121,7 +121,6 @@ export interface GetDocumentColumnsOptions {
 
 export interface DocumentsTableProps {
   documents: Document[];
-  onSort?: (sortBy: string | null, sortOrder: 'asc' | 'desc' | null) => void;
   isLoading?: boolean;
   onView: (doc: Document) => void;
   onDelete: (doc: Document) => void;

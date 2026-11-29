@@ -48,7 +48,7 @@ export async function apiRequest<T>(url: string, options: ApiOptions = {}): Prom
   } catch (error) {
     const message = error instanceof Error ? error.message : 'An unexpected error occurred';
 
-    if (showError) {
+    if (showError && !otherOptions.signal?.aborted) {
       toast.error(errorMessage || message);
     }
 

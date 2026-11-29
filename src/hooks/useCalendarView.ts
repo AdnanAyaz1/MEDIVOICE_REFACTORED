@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { STATUS_EVENT_STYLES } from '@/constants';
 import { api } from '@/lib/api-client';
 import { buildTableQueryString } from '@/lib/table-query';
@@ -11,8 +12,10 @@ import type {
 } from '@/types';
 
 export function useCalendarView() {
+  const searchParams = useSearchParams();
+  const statusFilter = searchParams.get('status') ?? 'all';
+
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const requestIdRef = useRef(0);
@@ -84,7 +87,6 @@ export function useCalendarView() {
     events,
     isLoading,
     statusFilter,
-    handleStatusFilter: setStatusFilter,
     selectedAppointment,
     handleSelectAppointment,
     closeAppointmentModal,

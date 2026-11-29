@@ -7,7 +7,7 @@ import {
   AppointmentsTable,
 } from '@/components/dashboard/appointments';
 import { TableFilter } from '@/components/ui/filter';
-import { TablePagination } from '@/components/ui/pagination';
+import { Pagination } from '@/components/ui/pagination';
 import { SearchBar } from '@/components/ui/search';
 import {
   APPOINTMENT_COLUMN_FILTERS,
@@ -18,13 +18,14 @@ import { motion } from 'framer-motion';
 
 export default function AppointmentsPage() {
   const {
-    paginatedAppointments,
+    appointments,
+    total,
+    totalPages,
     stats,
-    pagination,
     isLoading,
-    handleSearch,
-    handleStatusFilter,
-    handleSort,
+    showCount,
+    pageSize,
+    setPageSize,
     selectedAppointment,
     handleViewAppointment,
     closeAppointmentModal,
@@ -46,34 +47,28 @@ export default function AppointmentsPage() {
       <AppointmentStatsCards stats={stats} />
 
       <div className="flex flex-wrap items-center gap-3">
-        <SearchBar
-          onSearch={handleSearch}
-          placeholder="Search appointments..."
-        />
+        <SearchBar placeholder="Search appointments..." />
 
         <TableFilter
           label="Status"
+          paramKey="status"
           options={APPOINTMENT_COLUMN_FILTERS[0].options}
-          onFilter={handleStatusFilter}
         />
       </div>
 
       <AppointmentsTable
-        appointments={paginatedAppointments}
-        onSort={handleSort}
+        appointments={appointments}
         isLoading={isLoading}
         onView={handleViewAppointment}
         onCancel={handleCancelAppointment}
       />
 
-      <TablePagination
-        currentPage={pagination.currentPage}
-        totalPages={pagination.totalPages}
-        totalItems={pagination.totalItems}
-        pageSize={pagination.pageSize}
-        isFetchingMore={pagination.isFetchingMore}
-        onPageChange={pagination.goToPage}
-        onPageSizeChange={pagination.changePageSize}
+      <Pagination
+        totalPages={totalPages}
+        shownCount={showCount}
+        totalCount={total}
+        pageSize={pageSize}
+        onPageSizeChange={setPageSize}
       />
 
       <AppointmentDetailsModal

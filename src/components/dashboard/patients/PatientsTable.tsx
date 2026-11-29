@@ -12,17 +12,13 @@ import { TableRowActions } from '@/components/ui/tables/TableRowActions';
 
 export function PatientsTable({
   patients,
-  onSort,
   isLoading = false,
   onView,
   onDelete,
 }: PatientsTableProps) {
   return (
     <TableContainer>
-      <TableHead
-        columns={PATIENTS_TABLE_COLUMNS}
-        onSort={onSort}
-      />
+      <TableHead columns={PATIENTS_TABLE_COLUMNS} />
 
       <TableBody
         items={patients}

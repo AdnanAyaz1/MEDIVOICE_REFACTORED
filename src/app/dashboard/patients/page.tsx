@@ -9,18 +9,20 @@ import {
   PatientsTable,
 } from '@/components/dashboard/patients';
 import { Button } from '@/components/ui/button';
-import { TablePagination } from '@/components/ui/pagination';
+import { Pagination } from '@/components/ui/pagination';
 import { SearchBar } from '@/components/ui/search';
 import { PATIENTS_PAGE_VARIANTS } from '@/constants/patients';
 import { usePatients } from '@/hooks/usePatients';
 
 export default function PatientsPage() {
   const {
-    paginatedPatients,
-    pagination,
+    patients,
+    total,
+    totalPages,
     isLoading,
-    handleSearch,
-    handleSort,
+    showCount,
+    pageSize,
+    setPageSize,
     selectedPatient,
     isAddOpen,
     openAddModal,
@@ -54,28 +56,22 @@ export default function PatientsPage() {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <SearchBar
-          onSearch={handleSearch}
-          placeholder="Search patients..."
-        />
+        <SearchBar placeholder="Search patients..." />
       </div>
 
       <PatientsTable
-        patients={paginatedPatients}
-        onSort={handleSort}
+        patients={patients}
         isLoading={isLoading}
         onView={handleViewPatient}
         onDelete={handleDeletePatient}
       />
 
-      <TablePagination
-        currentPage={pagination.currentPage}
-        totalPages={pagination.totalPages}
-        totalItems={pagination.totalItems}
-        pageSize={pagination.pageSize}
-        isFetchingMore={pagination.isFetchingMore}
-        onPageChange={pagination.goToPage}
-        onPageSizeChange={pagination.changePageSize}
+      <Pagination
+        totalPages={totalPages}
+        shownCount={showCount}
+        totalCount={total}
+        pageSize={pageSize}
+        onPageSizeChange={setPageSize}
       />
 
       <PatientDetailsModal

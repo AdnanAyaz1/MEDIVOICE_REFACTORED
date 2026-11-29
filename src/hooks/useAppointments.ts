@@ -1,18 +1,14 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api-client';
-import { buildTableQueryString } from '@/lib/table-query';
 import type {
   Appointment,
   AppointmentsListResponse,
   AppointmentStats,
 } from '@/types';
-import { useTablePagination } from './useTablePagination';
-import type { SortDirection } from './useTableSort';
-
-const INITIAL_PAGE_SIZE = 15;
-const INITIAL_BATCH_SIZE = INITIAL_PAGE_SIZE * 4;
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const EMPTY_STATS: AppointmentStats = {
   total: 0,
@@ -23,97 +19,148 @@ const EMPTY_STATS: AppointmentStats = {
 };
 
 export function useAppointments() {
+  const searchParams = useSearchParams();
+
+  const search = searchParams.get('search') ?? '';
+  const status = searchParams.get('status') ?? '';
+  const sortBy = searchParams.get('sortBy') ?? '';
+  const sortOrder = searchParams.get('sortOrder') ?? '';
+
+  const page = Number(searchParams.get('page')) || 1;
+
+  const [pageSize, setPageSize] = useState(10);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [stats, setStats] = useState<AppointmentStats>(EMPTY_STATS);
-  const [totalCount, setTotalCount] = useState(0);
-  const [loadedCount, setLoadedCount] = useState(0);
+  const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [sortBy, setSortBy] = useState<string | null>(null);
-  const [sortOrder, setSortOrder] = useState<SortDirection>(null);
-  const requestIdRef = useRef(0);
+  const batchSize = pageSize * 4;
 
-  const buildQuery = useCallback(
-    (skip: number, take: number) =>
-      buildTableQueryString({
-        skip,
-        take,
-        search: searchQuery,
-        filters: { status: statusFilter },
-        sortBy,
-        sortOrder,
-      }),
-    [searchQuery, statusFilter, sortBy, sortOrder]
-  );
+  // Stores records at their actual positions.
+  const cacheRef = useRef<Appointment[]>([]);
 
-  const fetchAppointments = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    setIsLoading(true);
-    const data = await api.get<AppointmentsListResponse>(
-      `/api/appointments?${buildQuery(0, INITIAL_BATCH_SIZE)}`,
-      {
-        errorMessage: 'Failed to load appointments.',
-      }
-    );
+  // Tracks which filters the cache belongs to.
+  const cacheKeyRef = useRef('');
 
-    if (requestId !== requestIdRef.current) return;
-
-    if (data) {
-      const list = data.appointments ?? [];
-      setAppointments(list);
-      setStats(data.stats ?? EMPTY_STATS);
-      setLoadedCount(list.length);
-      setTotalCount(data.total ?? list.length);
-    }
-
-    setIsLoading(false);
-  }, [buildQuery]);
-
-  const fetchMoreAppointments = useCallback(
-    async (skip: number, take: number) => {
-      const requestId = requestIdRef.current;
-      const data = await api.get<AppointmentsListResponse>(
-        `/api/appointments?${buildQuery(skip, take)}`,
-        {
-          errorMessage: 'Failed to load more appointments.',
-        }
-      );
-
-      if (requestId !== requestIdRef.current) return;
-
-      if (data?.appointments?.length) {
-        setAppointments((prev) => [...prev, ...data.appointments]);
-        setLoadedCount((prev) => prev + data.appointments.length);
-        setTotalCount(data.total ?? 0);
-        if (data.stats) {
-          setStats(data.stats);
-        }
-      }
-    },
-    [buildQuery]
-  );
-
-  const pagination = useTablePagination({
-    items: appointments,
-    totalCount,
-    loadedCount,
-    initialPageSize: INITIAL_PAGE_SIZE,
-    onFetchMore: fetchMoreAppointments,
-  });
-  const { resetPage } = pagination;
+  // Tracks the currently active API request.
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    resetPage();
-    void fetchAppointments();
-  }, [resetPage, fetchAppointments]);
+    const filtersKey = JSON.stringify({
+      search,
+      status,
+      sortBy,
+      sortOrder,
+      pageSize,
+    });
 
-  const handleSort = useCallback((nextSortBy: string | null, nextSortOrder: SortDirection) => {
-    setSortBy(nextSortBy);
-    setSortOrder(nextSortOrder);
-  }, []);
+    // Cancel the previous request.
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+
+    // Reset cache when filters or sorting change.
+    if (cacheKeyRef.current !== filtersKey) {
+      cacheRef.current = [];
+      cacheKeyRef.current = filtersKey;
+      setTotal(0);
+    }
+
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = page * pageSize;
+
+    // Check whether the requested page is already cached.
+    const cachedRecords = cacheRef.current.slice(startIndex, endIndex);
+
+    if (
+      total > 0 &&
+      startIndex < total &&
+      cachedRecords.length === Math.min(pageSize, total - startIndex) &&
+      cachedRecords.every(Boolean)
+    ) {
+      setAppointments(cachedRecords);
+      setIsLoading(false);
+      return;
+    }
+
+    // Handle pages beyond the available records.
+    if (total > 0 && startIndex >= total) {
+      setAppointments([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+
+    // Find the batch required by the selected page.
+    const batchStart = Math.floor(startIndex / batchSize) * batchSize;
+
+    // Create a new request controller.
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    async function fetchAppointments() {
+      try {
+        const params = new URLSearchParams({
+          skip: String(batchStart),
+          take: String(batchSize),
+        });
+
+        if (search) params.set('search', search);
+
+        if (status && status !== 'all') {
+          params.set('status', status);
+        }
+
+        if (sortBy && ['asc', 'desc'].includes(sortOrder)) {
+          params.set('sortBy', sortBy);
+          params.set('sortOrder', sortOrder);
+        }
+
+        const data = await api.get<AppointmentsListResponse>(
+          `/api/appointments?${params.toString()}`,
+          {
+            errorMessage: 'Failed to load appointments.',
+            signal: controller.signal,
+          }
+        );
+
+        // Ignore aborted or outdated responses.
+        if (!data || controller.signal.aborted || abortControllerRef.current !== controller) {
+          return;
+        }
+
+        // Store records at their actual positions.
+        (data.appointments ?? []).forEach((apt, index) => {
+          cacheRef.current[batchStart + index] = apt;
+        });
+
+        setStats(data.stats ?? EMPTY_STATS);
+        setTotal(data.total ?? 0);
+
+        // Display only the currently requested page.
+        setAppointments(cacheRef.current.slice(startIndex, endIndex));
+      } catch (error) {
+        // Aborted requests are expected.
+        if (!controller.signal.aborted) {
+          throw error;
+        }
+      } finally {
+        // Only the latest request can update loading state.
+        if (abortControllerRef.current === controller) {
+          abortControllerRef.current = null;
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void fetchAppointments();
+
+    // Abort the request when dependencies change or component unmounts.
+    return () => {
+      controller.abort();
+    };
+  }, [page, search, status, sortBy, sortOrder, pageSize]);
 
   const handleViewAppointment = useCallback((apt: Appointment) => {
     setSelectedAppointment(apt);
@@ -137,6 +184,9 @@ export function useAppointments() {
     );
 
     if (data?.appointment) {
+      cacheRef.current = cacheRef.current.map((item) =>
+        item?.id === apt.id ? data.appointment : item
+      );
       setAppointments((prev) =>
         prev.map((item) => (item.id === apt.id ? data.appointment : item))
       );
@@ -151,19 +201,21 @@ export function useAppointments() {
     }
   }, []);
 
+  const totalPages = Math.ceil(total / pageSize) || 1;
+  const showCount = (page - 1) * pageSize + appointments.length;
+
   return {
     appointments,
-    paginatedAppointments: pagination.paginatedItems,
+    total,
+    totalPages,
     stats,
-    pagination,
     isLoading,
-    handleSearch: setSearchQuery,
-    handleStatusFilter: setStatusFilter,
-    handleSort,
+    showCount,
+    pageSize,
+    setPageSize,
     selectedAppointment,
     handleViewAppointment,
     closeAppointmentModal,
     handleCancelAppointment,
-    refetchAppointments: fetchAppointments,
   };
 }

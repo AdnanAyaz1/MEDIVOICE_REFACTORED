@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api-client';
 import type {
   AnalyticsChartItem,
@@ -40,6 +41,9 @@ const EMPTY_TODAY: DashboardTodayStats = {
 };
 
 export function useDashboardOverview() {
+  const searchParams = useSearchParams();
+  const daysFilter = searchParams.get('days') ?? '14';
+
   const [stats, setStats] = useState<DashboardOverviewStats>(EMPTY_STATS);
   const [today, setToday] = useState<DashboardTodayStats>(EMPTY_TODAY);
   const [peakHours, setPeakHours] = useState<PeakHourItem[]>([]);
@@ -48,7 +52,6 @@ export function useDashboardOverview() {
   const [sentimentData, setSentimentData] = useState<AnalyticsChartItem[]>([]);
   const [recentCalls, setRecentCalls] = useState<Call[]>([]);
   const [upcomingAppointments, setUpcomingAppointments] = useState<Appointment[]>([]);
-  const [daysFilter, setDaysFilter] = useState<string>('14');
   const [isLoading, setIsLoading] = useState(true);
   const requestIdRef = useRef(0);
 
@@ -83,10 +86,6 @@ export function useDashboardOverview() {
     void fetchOverview();
   }, [fetchOverview]);
 
-  const handleDaysFilter = useCallback((value: string) => {
-    setDaysFilter(value === 'all' ? '14' : value);
-  }, []);
-
   return {
     stats,
     today,
@@ -97,7 +96,6 @@ export function useDashboardOverview() {
     recentCalls,
     upcomingAppointments,
     daysFilter,
-    handleDaysFilter,
     isLoading,
     refetchOverview: fetchOverview,
   };

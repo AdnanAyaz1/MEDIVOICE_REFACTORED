@@ -61,7 +61,6 @@ export interface GetAppointmentColumnsOptions {
 
 export interface AppointmentsTableProps {
   appointments: Appointment[];
-  onSort?: (sortBy: string | null, sortOrder: 'asc' | 'desc' | null) => void;
   isLoading?: boolean;
   onView: (apt: Appointment) => void;
   onCancel: (apt: Appointment) => void;

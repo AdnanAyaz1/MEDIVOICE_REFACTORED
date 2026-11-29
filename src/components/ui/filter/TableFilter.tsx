@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, ChevronDown, ListFilter } from 'lucide-react';
 import { Dropdown } from '@/components/ui/dropdown';
-import { useTableFilter } from '@/hooks/useTableFilter';
 import { cn } from '@/lib/utils';
+import { Check, ChevronDown, ListFilter } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
 export interface TableFilterOption {
   label: string;
@@ -14,7 +14,8 @@ export interface TableFilterOption {
 interface TableFilterProps {
   label: string;
   options: readonly TableFilterOption[];
-  onFilter: (value: string) => void;
+  paramKey?: string;
+
   initialValue?: string;
   align?: 'left' | 'right';
   className?: string;
@@ -23,16 +24,38 @@ interface TableFilterProps {
 export function TableFilter({
   label,
   options,
-  onFilter,
+  paramKey,
+
   initialValue = 'all',
   align = 'left',
   className,
 }: TableFilterProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
-  const { selectedValue, handleFilter } = useTableFilter(initialValue);
-  const activeOption = options.find(
-    (opt) => opt.value === selectedValue && opt.value !== 'all'
-  );
+
+  const key = paramKey ?? label.toLowerCase();
+  const selectedValue = searchParams.get(key) ?? initialValue;
+
+  const activeOption = options.find((opt) => opt.value === selectedValue && opt.value !== 'all');
+
+  const handleSelect = (value: string) => {
+    const nextValue = selectedValue === value && value !== 'all' ? 'all' : value;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('page');
+    if (nextValue === 'all') {
+      params.delete(key);
+    } else {
+      params.set(key, nextValue);
+    }
+
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+
+    setOpen(false);
+  };
 
   return (
     <div className={cn('relative inline-flex', className)}>
@@ -59,12 +82,7 @@ export function TableFilter({
               <button
                 key={opt.value}
                 type="button"
-                onClick={() => {
-                  const nextValue = isSelected && opt.value !== 'all' ? 'all' : opt.value;
-                  handleFilter(nextValue);
-                  onFilter(nextValue);
-                  setOpen(false);
-                }}
+                onClick={() => handleSelect(opt.value)}
                 className={cn(
                   'w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-left transition-colors cursor-pointer',
                   isSelected
@@ -75,9 +93,7 @@ export function TableFilter({
                 <span
                   className={cn(
                     'w-4 h-4 rounded border flex items-center justify-center flex-shrink-0',
-                    isSelected
-                      ? 'bg-[#0d9488] border-[#0d9488] text-white'
-                      : 'border-slate-300'
+                    isSelected ? 'bg-[#0d9488] border-[#0d9488] text-white' : 'border-slate-300'
                   )}
                 >
                   {isSelected && <Check className="w-2.5 h-2.5" strokeWidth={3} />}

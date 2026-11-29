@@ -31,7 +31,6 @@ export default function DashboardPage() {
     sentimentData,
     recentCalls,
     upcomingAppointments,
-    handleDaysFilter,
     isLoading,
   } = useDashboardOverview();
 
@@ -49,9 +48,9 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <TableFilter
               label="Range"
+              paramKey="days"
               options={ANALYTICS_RANGE_OPTIONS}
               initialValue="14"
-              onFilter={handleDaysFilter}
               align="right"
             />
             <AgentStatus />

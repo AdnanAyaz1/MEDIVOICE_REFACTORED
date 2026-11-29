@@ -14,17 +14,13 @@ import { TableRowActions } from '@/components/ui/tables/TableRowActions';
 
 export function KnowledgeBaseTable({
   documents,
-  onSort,
   isLoading = false,
   onView,
   onDelete,
 }: DocumentsTableProps) {
   return (
     <TableContainer>
-      <TableHead
-        columns={KNOWLEDGE_TABLE_COLUMNS}
-        onSort={onSort}
-      />
+      <TableHead columns={KNOWLEDGE_TABLE_COLUMNS} />
 
       <TableBody
         items={documents}

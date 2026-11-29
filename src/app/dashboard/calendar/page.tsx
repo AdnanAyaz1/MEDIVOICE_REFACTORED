@@ -13,7 +13,6 @@ export default function CalendarPage() {
   const {
     events,
     isLoading,
-    handleStatusFilter,
     selectedAppointment,
     handleSelectAppointment,
     closeAppointmentModal,
@@ -32,8 +31,8 @@ export default function CalendarPage() {
         actions={
           <TableFilter
             label="Status"
+            paramKey="status"
             options={APPOINTMENT_COLUMN_FILTERS[0].options}
-            onFilter={handleStatusFilter}
             align="right"
           />
         }

@@ -87,7 +87,6 @@ export interface GetPatientColumnsOptions {
 
 export interface PatientsTableProps {
   patients: Patient[];
-  onSort?: (sortBy: string | null, sortOrder: 'asc' | 'desc' | null) => void;
   isLoading?: boolean;
   onView: (patient: Patient) => void;
   onDelete: (patient: Patient) => void;

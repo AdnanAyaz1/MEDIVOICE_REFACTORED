@@ -57,10 +57,9 @@ export interface GetCallColumnsOptions {
 
 export interface CallsTableProps {
   calls: Call[];
-  onSort?: (sortBy: string | null, sortOrder: 'asc' | 'desc' | null) => void;
   isLoading?: boolean;
-  onView: (call: Call) => void;
-  onDelete: (call: Call) => void;
+  onView?: (call: Call) => void;
+  onDelete?: (call: Call) => void;
 }
 
 export interface UseCallsPageReturn {
