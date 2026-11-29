@@ -128,8 +128,8 @@ export function useAppointments() {
 
     const data = await api.patch<{ appointment: Appointment }>(
       `/api/appointments/${apt.id}`,
-      {},
       {
+        body: {},
         showSuccess: true,
         successMessage: 'Appointment cancelled.',
         errorMessage: 'Failed to cancel appointment.',

@@ -30,10 +30,10 @@ export function useManageSubscription({
     const data = await api.patch<{ success: boolean; message: string }>(
       '/api/billing/subscription',
       {
-        plan: selectedPlan,
-        interval: selectedInterval,
-      },
-      {
+        body: {
+          plan: selectedPlan,
+          interval: selectedInterval,
+        },
         showError: true,
         showSuccess: true,
         successMessage: 'Subscription plan updated successfully!',

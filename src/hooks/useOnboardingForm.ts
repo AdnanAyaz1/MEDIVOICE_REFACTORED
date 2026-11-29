@@ -23,15 +23,12 @@ export function useOnboardingForm(): UseOnboardingFormReturn {
   });
 
   const onSubmit = async (data: ClinicOnboardingInput) => {
-    const result = await api.post<ClinicOnboardingResponse>(
-      '/api/onboarding',
-      data,
-      {
-        showError: true,
-        showSuccess: true,
-        successMessage: 'Clinic onboarded successfully!',
-      }
-    );
+    const result = await api.post<ClinicOnboardingResponse>('/api/onboarding', {
+      body: data,
+      showError: true,
+      showSuccess: true,
+      successMessage: 'Clinic onboarded successfully!',
+    });
 
     if (!result) return;
 

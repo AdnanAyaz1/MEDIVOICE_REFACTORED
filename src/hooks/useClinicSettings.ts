@@ -48,21 +48,18 @@ export function useClinicSettings() {
 
   const onSubmit = async (data: ClinicSettingsInput) => {
     setSaving(true);
-    const res = await api.patch<ClinicUpdateResponse>(
-      '/api/clinic',
-      {
+    const res = await api.patch<ClinicUpdateResponse>('/api/clinic', {
+      body: {
         name: data.name,
         email: data.email,
         phone: data.phone,
         address: data.address,
         description: data.description,
       },
-      {
-        showSuccess: true,
-        successMessage: 'Clinic details updated successfully!',
-        errorMessage: 'Failed to update clinic details.',
-      }
-    );
+      showSuccess: true,
+      successMessage: 'Clinic details updated successfully!',
+      errorMessage: 'Failed to update clinic details.',
+    });
 
     if (res) {
       setSaved(true);

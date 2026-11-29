@@ -33,6 +33,7 @@ Thumbs.db
 
 # testing
 coverage/
+src/lib/api-client.test.ts
 
 # vercel
 .vercel

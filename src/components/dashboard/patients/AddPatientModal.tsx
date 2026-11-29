@@ -34,7 +34,8 @@ export function AddPatientModal({ open, onClose, onCreated }: AddPatientModalPro
   };
 
   const onSubmit = async (values: PatientFormInput) => {
-    const data = await api.post<CreatePatientResponse>('/api/patients', values, {
+    const data = await api.post<CreatePatientResponse>('/api/patients', {
+      body: values,
       showSuccess: true,
       successMessage: 'Patient added successfully!',
       errorMessage: 'Failed to add patient.',

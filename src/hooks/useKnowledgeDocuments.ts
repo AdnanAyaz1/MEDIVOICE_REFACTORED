@@ -113,7 +113,8 @@ export function useKnowledgeDocuments() {
       formData.append('title', title);
     }
 
-    const data = await api.post<IngestDocumentResponse>('/api/ingest', formData, {
+    const data = await api.post<IngestDocumentResponse>('/api/ingest', {
+      body: formData,
       showSuccess: true,
       successMessage: 'Document uploaded and indexed successfully.',
     });

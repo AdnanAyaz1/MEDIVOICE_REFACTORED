@@ -29,11 +29,10 @@ export function useCheckoutSession({ plan, interval }: UseCheckoutSessionOptions
 
     const payload: CheckoutInput = { plan, interval };
 
-    const data = await api.post<CheckoutResponse>(
-      '/api/billing/checkout',
-      payload,
-      { showError: true }
-    );
+    const data = await api.post<CheckoutResponse>('/api/billing/checkout', {
+      body: payload,
+      showError: true,
+    });
 
     if (data?.checkout?.clientSecret) {
       setClientSecret(data.checkout.clientSecret);

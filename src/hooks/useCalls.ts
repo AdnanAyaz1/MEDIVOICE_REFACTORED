@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api-client';
 import { buildTableQueryString } from '@/lib/table-query';
 import type { Call, CallsListResponse } from '@/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTablePagination } from './useTablePagination';
 import type { SortDirection } from './useTableSort';
 
@@ -43,6 +43,7 @@ export function useCalls() {
   const fetchCalls = useCallback(async () => {
     const requestId = ++requestIdRef.current;
     setIsLoading(true);
+  //  BUILD QUERY skip=0&take=60&search=sar&outcome=completed&sentiment=positive&sortBy=duration&sortOrder=desc
     const data = await api.get<CallsListResponse>(
       `/api/calls?${buildQuery(0, INITIAL_BATCH_SIZE)}`,
       {
@@ -65,12 +66,9 @@ export function useCalls() {
   const fetchMoreCalls = useCallback(
     async (skip: number, take: number) => {
       const requestId = requestIdRef.current;
-      const data = await api.get<CallsListResponse>(
-        `/api/calls?${buildQuery(skip, take)}`,
-        {
-          errorMessage: 'Failed to load more calls.',
-        }
-      );
+      const data = await api.get<CallsListResponse>(`/api/calls?${buildQuery(skip, take)}`, {
+        errorMessage: 'Failed to load more calls.',
+      });
 
       if (requestId !== requestIdRef.current) return;
 
@@ -111,14 +109,11 @@ export function useCalls() {
   }, []);
 
   const handleDeleteCall = useCallback(async (call: Call) => {
-    const data = await api.delete<{ deleted: boolean; id: string }>(
-      `/api/calls/${call.id}`,
-      {
-        showSuccess: true,
-        successMessage: 'Call record deleted.',
-        errorMessage: 'Failed to delete call record.',
-      }
-    );
+    const data = await api.delete<{ deleted: boolean; id: string }>(`/api/calls/${call.id}`, {
+      showSuccess: true,
+      successMessage: 'Call record deleted.',
+      errorMessage: 'Failed to delete call record.',
+    });
 
     if (data?.deleted) {
       setCalls((prev) => prev.filter((item) => item.id !== call.id));

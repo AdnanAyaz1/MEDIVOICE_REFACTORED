@@ -19,19 +19,19 @@ export async function apiRequest<T>(url: string, options: ApiOptions = {}): Prom
     errorMessage,
     showSuccess = false,
     showError = true,
-    ...config
+    ...otherOptions
   } = options;
 
   try {
     const isJson = body !== null && typeof body === 'object' && !(body instanceof FormData);
 
     const response = await fetch(url, {
-      ...config,
       headers: {
         ...(isJson ? { 'Content-Type': 'application/json' } : {}),
         ...headers,
       },
       body: isJson ? JSON.stringify(body) : (body as BodyInit | null | undefined),
+      ...otherOptions,
     });
 
     const data = await response.json().catch(() => null);
@@ -59,14 +59,13 @@ export async function apiRequest<T>(url: string, options: ApiOptions = {}): Prom
 export const api = {
   get: <T>(url: string, options?: ApiOptions) => apiRequest<T>(url, { ...options, method: 'GET' }),
 
-  post: <T>(url: string, body?: RequestBody, options?: ApiOptions) =>
-    apiRequest<T>(url, { ...options, method: 'POST', body }),
+  post: <T>(url: string, options?: ApiOptions) =>
+    apiRequest<T>(url, { ...options, method: 'POST' }),
 
-  put: <T>(url: string, body?: RequestBody, options?: ApiOptions) =>
-    apiRequest<T>(url, { ...options, method: 'PUT', body }),
+  put: <T>(url: string, options?: ApiOptions) => apiRequest<T>(url, { ...options, method: 'PUT' }),
 
-  patch: <T>(url: string, body?: RequestBody, options?: ApiOptions) =>
-    apiRequest<T>(url, { ...options, method: 'PATCH', body }),
+  patch: <T>(url: string, options?: ApiOptions) =>
+    apiRequest<T>(url, { ...options, method: 'PATCH' }),
 
   delete: <T>(url: string, options?: ApiOptions) =>
     apiRequest<T>(url, { ...options, method: 'DELETE' }),
