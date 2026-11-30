@@ -12,36 +12,16 @@ import type { CalendarEventCardProps } from '@/types';
 import { Clock, User } from 'lucide-react';
 
 export function CalendarEventCard({ eventInfo }: CalendarEventCardProps) {
-  /*
-   * Example `eventInfo` passed by FullCalendar:
-   * {
-   *   timeText: "10:00a - 10:45a", // or "10a" in dayGridMonth
-   *   view: { type: "timeGridWeek" }, // "dayGridMonth" | "timeGridWeek" | "timeGridDay"
-   *   event: {
-   *     title: "Sarah Johnson",
-   *     extendedProps: {
-   *       patientName: "Sarah Johnson",
-   *       status: "confirmed",
-   *       duration: 45,
-   *       reason: "Annual Checkup"
-   *     }
-   *   }
-   * }
-   */
   const props = eventInfo.event.extendedProps;
   const status = props?.status || CALENDAR_DEFAULT_STATUS;
-  // Resolves color tokens, e.g. { bg: "rgba(16, 185, 129, 0.12)", border: "#10b981", text: "#065f46", label: "Confirmed" }
   const style = STATUS_EVENT_STYLES[status] || STATUS_EVENT_STYLES[CALENDAR_DEFAULT_STATUS];
   const timeText = eventInfo.timeText;
   const patientName = props?.patientName || eventInfo.event.title || CALENDAR_UNKNOWN_PATIENT;
-  // True for Week ("timeGridWeek") and Day ("timeGridDay") views; false for Month ("dayGridMonth")
   const isTimeGrid = eventInfo.view.type.startsWith(CALENDAR_TIMEGRID_PREFIX);
   const duration = Number(props?.duration ?? 30);
 
-  // Compact time-slot card for Week/Day views (expands with status badge + reason when >= 45m or in Day view)
   if (isTimeGrid) {
-    // Full stacked card for Month view ("dayGridMonth"): [Status Badge + Time] -> [Patient Name] -> [Reason]
-  return (
+    return (
       <div
         className="w-full h-full px-2 py-1 rounded-lg border text-left transition-all duration-150 hover:shadow-md cursor-pointer flex flex-col justify-center overflow-hidden"
         style={{
@@ -85,7 +65,6 @@ export function CalendarEventCard({ eventInfo }: CalendarEventCardProps) {
     );
   }
 
-  // Full stacked card for Month view ("dayGridMonth"): [Status Badge + Time] -> [Patient Name] -> [Reason]
   return (
     <div
       className="w-full h-full p-1 sm:p-1.5 rounded-lg border text-left transition-all duration-150 hover:shadow-md cursor-pointer flex flex-col justify-between overflow-hidden"
@@ -117,9 +96,7 @@ export function CalendarEventCard({ eventInfo }: CalendarEventCardProps) {
         <span className="truncate">{patientName}</span>
       </div>
       {props?.reason && (
-        <div className="text-[10px] opacity-80 truncate hidden sm:block">
-          {props.reason}
-        </div>
+        <div className="text-[10px] opacity-80 truncate hidden sm:block">{props.reason}</div>
       )}
     </div>
   );

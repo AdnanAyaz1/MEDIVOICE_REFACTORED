@@ -50,3 +50,6 @@ src/lib/api-client.test.ts
 
 # guides
 docs/guides/
+
+# commented files
+commented-files/
