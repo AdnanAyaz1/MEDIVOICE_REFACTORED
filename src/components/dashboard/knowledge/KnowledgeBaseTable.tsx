@@ -1,16 +1,20 @@
 'use client';
 
-import { FileText } from 'lucide-react';
+import {
+  StatusBadge,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableDateCell,
+  TableHead,
+  TableIdentityCell,
+  TableRowActions,
+} from '@/components/ui/tables';
 import { DOCUMENT_STATUS_CONFIG, KNOWLEDGE_TABLE_COLUMNS } from '@/constants';
 import { cleanDocumentPreview, formatFileSize, getFileTypeConfig, wordCount } from '@/lib/knowledge';
-import { cn, formatDate } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { DocumentsTableProps } from '@/types';
-import { StatusBadge } from '@/components/ui/tables/StatusBadge';
-import { TableBody } from '@/components/ui/tables/TableBody';
-import { TableCell } from '@/components/ui/tables/TableCell';
-import { TableContainer } from '@/components/ui/tables/TableContainer';
-import { TableHead } from '@/components/ui/tables/TableHead';
-import { TableRowActions } from '@/components/ui/tables/TableRowActions';
+import { FileText } from 'lucide-react';
 
 export function KnowledgeBaseTable({
   documents,
@@ -41,31 +45,28 @@ export function KnowledgeBaseTable({
           return (
             <>
               <TableCell>
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[rgba(13,148,136,0.06)] flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-4 h-4 text-[#0d9488]" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium text-slate-900 text-sm">{doc.title}</p>
-                      {doc.fileType && (
-                        <span
-                          className={cn(
-                            'px-1.5 py-0.5 rounded text-[9px] font-bold border',
-                            fileTypeConfig.className
-                          )}
-                        >
-                          {fileTypeConfig.label}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
-                      {doc.fileSize
-                        ? formatFileSize(doc.fileSize)
-                        : `${wordCount(doc.content ?? '')} words`}
-                    </p>
-                  </div>
-                </div>
+                <TableIdentityCell
+                  icon={<FileText className="w-4 h-4 text-[#0d9488]" />}
+                  title={doc.title}
+                  badge={
+                    doc.fileType ? (
+                      <span
+                        className={cn(
+                          'px-1.5 py-0.5 rounded text-[9px] font-bold border',
+                          fileTypeConfig.className
+                        )}
+                      >
+                        {fileTypeConfig.label}
+                      </span>
+                    ) : undefined
+                  }
+                  subtitle={
+                    doc.fileSize
+                      ? formatFileSize(doc.fileSize)
+                      : `${wordCount(doc.content ?? '')} words`
+                  }
+                  subtitleClassName="text-[10px]"
+                />
               </TableCell>
 
               <TableCell>
@@ -83,9 +84,7 @@ export function KnowledgeBaseTable({
               </TableCell>
 
               <TableCell>
-                <span className="text-xs font-medium text-slate-700">
-                  {formatDate(doc.createdAt)}
-                </span>
+                <TableDateCell date={doc.createdAt} />
               </TableCell>
 
               <TableCell align="right">

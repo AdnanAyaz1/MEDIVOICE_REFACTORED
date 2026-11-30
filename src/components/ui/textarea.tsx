@@ -1,15 +1,8 @@
 'use client';
 
-import React, { forwardRef } from 'react';
 import { cn } from '@/lib/utils';
-
-export interface FormTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label: string;
-  error?: string;
-  required?: boolean;
-  hint?: string;
-  containerClassName?: string;
-}
+import type { FormTextareaProps } from '@/types';
+import { forwardRef } from 'react';
 
 export const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(
   (

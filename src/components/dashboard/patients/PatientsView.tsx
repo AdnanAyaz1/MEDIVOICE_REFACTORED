@@ -8,7 +8,7 @@ import {
 } from '@/components/dashboard/patients';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
-import { SearchBar } from '@/components/ui/search';
+import { TableToolbar } from '@/components/ui/tables';
 import { usePatients } from '@/hooks';
 import { UserPlus } from 'lucide-react';
 
@@ -48,9 +48,7 @@ export function PatientsView() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <SearchBar placeholder="Search patients..." />
-      </div>
+      <TableToolbar searchPlaceholder="Search patients..." />
 
       <PatientsTable
         patients={patients}
@@ -64,6 +62,7 @@ export function PatientsView() {
         shownCount={showCount}
         totalCount={total}
         pageSize={pageSize}
+        isLoading={isLoading}
         onPageSizeChange={setPageSize}
       />
 

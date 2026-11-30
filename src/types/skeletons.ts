@@ -16,3 +16,7 @@ export interface TableSkeletonRowsProps {
   columns: number;
   rowCount?: number;
 }
+
+export interface PaginationSkeletonProps {
+  className?: string;
+}

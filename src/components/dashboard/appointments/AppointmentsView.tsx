@@ -5,9 +5,8 @@ import {
   AppointmentStatsCards,
   AppointmentsTable,
 } from '@/components/dashboard/appointments';
-import { TableFilter } from '@/components/ui/filter';
 import { Pagination } from '@/components/ui/pagination';
-import { SearchBar } from '@/components/ui/search';
+import { TableToolbar } from '@/components/ui/tables';
 import { APPOINTMENT_COLUMN_FILTERS } from '@/constants/appointments';
 import { useAppointments } from '@/hooks';
 
@@ -31,18 +30,10 @@ export function AppointmentsView() {
     <>
       <AppointmentStatsCards stats={stats} />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <SearchBar placeholder="Search appointments..." />
-
-        {APPOINTMENT_COLUMN_FILTERS.map((filter) => (
-          <TableFilter
-            key={filter.columnId}
-            label={filter.label}
-            paramKey={filter.columnId}
-            options={filter.options}
-          />
-        ))}
-      </div>
+      <TableToolbar
+        searchPlaceholder="Search appointments..."
+        filters={APPOINTMENT_COLUMN_FILTERS}
+      />
 
       <AppointmentsTable
         appointments={appointments}
@@ -56,6 +47,7 @@ export function AppointmentsView() {
         shownCount={showCount}
         totalCount={total}
         pageSize={pageSize}
+        isLoading={isLoading}
         onPageSizeChange={setPageSize}
       />
 

@@ -3,17 +3,9 @@
 import React, { forwardRef, useId, useState } from 'react';
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { InputProps } from '@/types';
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
-  error?: string;
-  required?: boolean;
-  hint?: string;
-  icon?: LucideIcon | React.ReactNode;
-  rightElement?: React.ReactNode;
-  containerClassName?: string;
-  labelClassName?: string;
-}
+export type { InputProps };
 
 function renderIcon(icon: LucideIcon | React.ReactNode) {
   if (!icon) return null;

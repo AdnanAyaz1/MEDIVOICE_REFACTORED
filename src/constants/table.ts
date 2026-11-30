@@ -12,3 +12,9 @@ export const VISIBLE_PAGES = 8;
 export const DEFAULT_PAGE_SIZE = 10;
 export const BATCH_SIZE_MULTIPLIER = 4;
 export const ALL_FILTER_VALUE = 'all';
+export const SEARCH_DEBOUNCE_MS = 300;
+export const TABLE_CELL_ALIGN_CLASSES = {
+  left: 'text-left',
+  right: 'text-right',
+  center: 'text-center',
+} as const;

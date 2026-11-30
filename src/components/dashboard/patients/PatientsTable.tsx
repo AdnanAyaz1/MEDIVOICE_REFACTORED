@@ -1,14 +1,18 @@
 'use client';
 
-import { Users } from 'lucide-react';
+import {
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableDateCell,
+  TableHead,
+  TableIdentityCell,
+  TableRowActions,
+} from '@/components/ui/tables';
 import { PATIENTS_TABLE_COLUMNS } from '@/constants';
 import { formatDate } from '@/lib/utils';
 import type { PatientsTableProps } from '@/types';
-import { TableBody } from '@/components/ui/tables/TableBody';
-import { TableCell } from '@/components/ui/tables/TableCell';
-import { TableContainer } from '@/components/ui/tables/TableContainer';
-import { TableHead } from '@/components/ui/tables/TableHead';
-import { TableRowActions } from '@/components/ui/tables/TableRowActions';
+import { Users } from 'lucide-react';
 
 export function PatientsTable({
   patients,
@@ -30,17 +34,12 @@ export function PatientsTable({
         renderRow={(patient) => (
           <>
             <TableCell>
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[rgba(13,148,136,0.06)] flex items-center justify-center flex-shrink-0">
-                  <Users className="w-4 h-4 text-[#0d9488]" />
-                </div>
-                <div>
-                  <p className="font-medium text-slate-900 text-sm">{patient.name}</p>
-                  <p className="text-[11px] font-mono text-slate-400 mt-0.5">
-                    {patient.patientId}
-                  </p>
-                </div>
-              </div>
+              <TableIdentityCell
+                icon={<Users className="w-4 h-4 text-[#0d9488]" />}
+                title={patient.name}
+                subtitle={patient.patientId}
+                subtitleClassName="font-mono"
+              />
             </TableCell>
 
             <TableCell>
@@ -67,9 +66,7 @@ export function PatientsTable({
             </TableCell>
 
             <TableCell>
-              <span className="text-xs font-medium text-slate-700">
-                {formatDate(patient.createdAt)}
-              </span>
+              <TableDateCell date={patient.createdAt} />
             </TableCell>
 
             <TableCell align="right">

@@ -1,13 +1,7 @@
 'use client';
 
-import { type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-
-interface SidebarProps {
-  children: ReactNode;
-  className?: string;
-  collapsed?: boolean;
-}
+import type { SidebarProps } from '@/types';
 
 export function Sidebar({ children, className, collapsed = false }: SidebarProps) {
   return (

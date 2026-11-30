@@ -1,55 +1,12 @@
 'use client';
 
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useTableHeadSort } from '@/hooks';
 import { cn } from '@/lib/utils';
-
-export interface TableColumnHeader {
-  key: string;
-  label: string;
-  align: string;
-  sortKey?: string;
-}
-
-interface TableHeadProps {
-  columns: readonly TableColumnHeader[];
-}
+import type { TableHeadProps } from '@/types';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 
 export function TableHead({ columns }: TableHeadProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const activeSortBy = searchParams.get('sortBy');
-  const activeSortOrder = searchParams.get('sortOrder');
-
-  const handleSort = (sortKey: string) => {
-    let nextSortBy: string | null = sortKey;
-    let nextSortOrder: 'asc' | 'desc' | null = 'desc';
-
-    if (activeSortBy === sortKey) {
-      if (activeSortOrder === 'desc') {
-        nextSortOrder = 'asc';
-      } else if (activeSortOrder === 'asc') {
-        nextSortBy = null;
-        nextSortOrder = null;
-      }
-    }
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('page');
-
-    if (nextSortBy && nextSortOrder) {
-      params.set('sortBy', nextSortBy);
-      params.set('sortOrder', nextSortOrder);
-    } else {
-      params.delete('sortBy');
-      params.delete('sortOrder');
-    }
-
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  };
+  const { activeSortBy, activeSortOrder, handleSort } = useTableHeadSort();
 
   return (
     <thead className="bg-slate-50/80 border-b border-slate-100">

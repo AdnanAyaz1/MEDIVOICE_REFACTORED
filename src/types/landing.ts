@@ -72,6 +72,12 @@ export interface Plan {
   popular: boolean;
 }
 
+export interface LandingPricingCardProps {
+  plan: Plan;
+  index: number;
+  isAnnual: boolean;
+}
+
 // ── FAQ ─────────────────────────────────────────────────────
 export interface FAQ {
   question: string;

@@ -1,12 +1,7 @@
 'use client';
 
 import { SETTINGS_TABS } from '@/constants';
-import type { SettingsTabId } from '@/types';
-
-interface SettingsTabsNavProps {
-  activeTab: SettingsTabId;
-  onTabChange: (tab: SettingsTabId) => void;
-}
+import type { SettingsTabsNavProps } from '@/types';
 
 export function SettingsTabsNav({ activeTab, onTabChange }: SettingsTabsNavProps) {
   return (

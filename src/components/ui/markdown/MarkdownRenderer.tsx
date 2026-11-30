@@ -4,11 +4,7 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
-
-interface MarkdownRendererProps {
-  content: string;
-  className?: string;
-}
+import type { MarkdownRendererProps } from '@/types';
 
 export function MarkdownRenderer({ content, className }: MarkdownRendererProps) {
   if (!content) return null;

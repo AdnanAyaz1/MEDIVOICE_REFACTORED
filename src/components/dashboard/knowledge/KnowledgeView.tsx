@@ -3,9 +3,8 @@
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { KnowledgeBaseTable, UploadDocumentModal } from '@/components/dashboard/knowledge';
 import { Button } from '@/components/ui/button';
-import { TableFilter } from '@/components/ui/filter';
 import { Pagination } from '@/components/ui/pagination';
-import { SearchBar } from '@/components/ui/search';
+import { TableToolbar } from '@/components/ui/tables';
 import { DOCUMENT_COLUMN_FILTERS } from '@/constants/knowledge';
 import { useKnowledgeDocuments } from '@/hooks';
 import { Upload } from 'lucide-react';
@@ -44,18 +43,7 @@ export function KnowledgeView() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <SearchBar placeholder="Search documents..." />
-
-        {DOCUMENT_COLUMN_FILTERS.map((filter) => (
-          <TableFilter
-            key={filter.columnId}
-            label={filter.label}
-            paramKey={filter.columnId}
-            options={filter.options}
-          />
-        ))}
-      </div>
+      <TableToolbar searchPlaceholder="Search documents..." filters={DOCUMENT_COLUMN_FILTERS} />
 
       <KnowledgeBaseTable
         documents={documents}
@@ -69,6 +57,7 @@ export function KnowledgeView() {
         shownCount={showCount}
         totalCount={total}
         pageSize={pageSize}
+        isLoading={isLoading}
         onPageSizeChange={setPageSize}
       />
 

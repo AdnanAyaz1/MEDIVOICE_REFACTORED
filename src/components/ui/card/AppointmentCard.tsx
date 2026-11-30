@@ -1,27 +1,10 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { StatusBadge } from '@/components/ui/tables';
+import { APPOINTMENT_STATUS_CONFIG } from '@/constants/appointments';
 import { cn } from '@/lib/utils';
+import type { AppointmentCardProps } from '@/types';
 import { Card } from './Card';
-
-interface AppointmentCardProps {
-  patientName: string;
-  patientPhone: string;
-  date: string;
-  time: string;
-  duration?: number;
-  status: 'scheduled' | 'confirmed' | 'completed' | 'cancelled';
-  actions?: ReactNode;
-  className?: string;
-  onClick?: () => void;
-}
-
-const statusConfig = {
-  scheduled: { label: 'Scheduled', className: 'bg-blue-50 text-blue-600 border-blue-200' },
-  confirmed: { label: 'Confirmed', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  completed: { label: 'Completed', className: 'bg-slate-100 text-slate-500 border-slate-200' },
-  cancelled: { label: 'Cancelled', className: 'bg-rose-50 text-rose-600 border-rose-200' },
-};
 
 export function AppointmentCard({
   patientName,
@@ -34,12 +17,13 @@ export function AppointmentCard({
   className,
   onClick,
 }: AppointmentCardProps) {
-  const config = statusConfig[status];
+  const config = APPOINTMENT_STATUS_CONFIG[status];
 
   return (
     <Card
       hover={!!onClick}
       padding="none"
+      onClick={onClick}
       className={cn(
         'group relative overflow-hidden',
         onClick && 'cursor-pointer',
@@ -54,12 +38,11 @@ export function AppointmentCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <h3 className="text-sm font-semibold text-slate-900 truncate">{patientName}</h3>
-              <span className={cn(
-                'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border',
-                config.className
-              )}>
-                {config.label}
-              </span>
+              <StatusBadge
+                label={config.label}
+                className={config.className}
+                dotClass={config.dotClass}
+              />
             </div>
             <p className="text-xs text-slate-500">{patientPhone}</p>
           </div>
@@ -68,7 +51,8 @@ export function AppointmentCard({
             <div>
               <p className="text-xs font-medium text-slate-600">{date}</p>
               <p className="text-[10px] text-slate-400 mt-0.5">
-                {time}{duration ? ` · ${duration}min` : ''}
+                {time}
+                {duration ? ` · ${duration}min` : ''}
               </p>
             </div>
             {actions}

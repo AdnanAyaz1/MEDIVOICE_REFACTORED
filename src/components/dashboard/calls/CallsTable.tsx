@@ -1,15 +1,19 @@
 'use client';
 
-import { Phone } from 'lucide-react';
+import {
+  StatusBadge,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableDateCell,
+  TableHead,
+  TableIdentityCell,
+  TableRowActions,
+} from '@/components/ui/tables';
 import { CALLS_TABLE_COLUMNS, CALL_OUTCOME_CONFIG } from '@/constants';
-import { formatDate, formatDuration, formatTime } from '@/lib/utils';
+import { formatDuration } from '@/lib/utils';
 import type { CallsTableProps } from '@/types';
-import { StatusBadge } from '@/components/ui/tables/StatusBadge';
-import { TableBody } from '@/components/ui/tables/TableBody';
-import { TableCell } from '@/components/ui/tables/TableCell';
-import { TableContainer } from '@/components/ui/tables/TableContainer';
-import { TableHead } from '@/components/ui/tables/TableHead';
-import { TableRowActions } from '@/components/ui/tables/TableRowActions';
+import { Phone } from 'lucide-react';
 
 export function CallsTable({
   calls,
@@ -35,19 +39,11 @@ export function CallsTable({
           return (
             <>
               <TableCell>
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[rgba(13,148,136,0.06)] flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-4 h-4 text-[#0d9488]" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-slate-900 text-sm">
-                      {call.patientName || 'Unknown Patient'}
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
-                      {call.patientPhone}
-                    </p>
-                  </div>
-                </div>
+                <TableIdentityCell
+                  icon={<Phone className="w-4 h-4 text-[#0d9488]" />}
+                  title={call.patientName || 'Unknown Patient'}
+                  subtitle={call.patientPhone}
+                />
               </TableCell>
 
               <TableCell>
@@ -71,14 +67,7 @@ export function CallsTable({
               </TableCell>
 
               <TableCell>
-                <div>
-                  <p className="text-xs font-medium text-slate-700">
-                    {formatDate(call.createdAt)}
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5">
-                    {formatTime(call.createdAt)}
-                  </p>
-                </div>
+                <TableDateCell date={call.createdAt} showTime />
               </TableCell>
 
               <TableCell align="right">

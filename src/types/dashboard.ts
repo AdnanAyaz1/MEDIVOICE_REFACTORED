@@ -101,22 +101,22 @@ export interface WeeklyBarChartProps {
   calls: CallRecord[];
 }
 
-// ── Table Types ─────────────────────────────────────────────
-export interface DataTableColumn<T> {
-  key: string;
-  header: string;
+export interface SidebarProps {
+  children: React.ReactNode;
   className?: string;
-  render?: (row: T, index: number) => React.ReactNode;
+  collapsed?: boolean;
 }
 
-export interface DataTableProps<T extends object> {
-  columns: DataTableColumn<T>[];
-  data: T[];
-  isLoading?: boolean;
-  skeletonRows?: number;
-  onRowClick?: (row: T, index: number) => void;
-  emptyMessage?: string;
-  emptyIcon?: React.ReactNode;
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ReactNode;
+  badge?: string;
+}
+
+export interface SidebarNavProps {
+  items: NavItem[];
+  collapsed?: boolean;
   className?: string;
 }
 

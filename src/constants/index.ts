@@ -10,6 +10,7 @@ export * from './calls';
 export * from './knowledge';
 export * from './patients';
 export * from './table';
+export * from './ui';
 export * from './settings';
 export * from './billing';
 export * from './mockData';

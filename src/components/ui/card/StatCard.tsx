@@ -1,17 +1,8 @@
 'use client';
 
-import { type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import type { StatCardProps } from '@/types';
 import { Card } from './Card';
-
-interface StatCardProps {
-  icon: ReactNode;
-  label: string;
-  value: string | number;
-  change?: { value: string; positive: boolean };
-  className?: string;
-  iconClassName?: string;
-}
 
 export function StatCard({ icon, label, value, change, className, iconClassName }: StatCardProps) {
   return (
@@ -26,25 +17,31 @@ export function StatCard({ icon, label, value, change, className, iconClassName 
             <p className="text-3xl font-bold text-slate-900 tracking-tight leading-none">{value}</p>
           </div>
           {change && (
-            <div className={cn(
-              'mt-3 flex items-center gap-1 text-xs font-semibold',
-              change.positive ? 'text-emerald-600' : 'text-rose-500'
-            )}>
-              <span className={cn(
-                'inline-block w-0 h-0 border-l-[3px] border-r-[3px] border-b-[4px] border-l-transparent border-r-transparent',
-                change.positive
-                  ? 'border-b-emerald-600'
-                  : 'border-t-rose-500 border-b-transparent rotate-180'
-              )} />
+            <div
+              className={cn(
+                'mt-3 flex items-center gap-1 text-xs font-semibold',
+                change.positive ? 'text-emerald-600' : 'text-rose-500'
+              )}
+            >
+              <span
+                className={cn(
+                  'inline-block w-0 h-0 border-l-[3px] border-r-[3px] border-b-[4px] border-l-transparent border-r-transparent',
+                  change.positive
+                    ? 'border-b-emerald-600'
+                    : 'border-t-rose-500 border-b-transparent rotate-180'
+                )}
+              />
               {change.value}
             </div>
           )}
         </div>
 
-        <div className={cn(
-          'flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br border flex items-center justify-center transition-all duration-300 group-hover:shadow-[0_0_16px_-4px_rgba(13,148,136,0.25)]',
-          iconClassName ?? 'from-[rgba(13,148,136,0.12)] to-[rgba(13,148,136,0.06)] border-[rgba(13,148,136,0.1)] text-[#0d9488]'
-        )}>
+        <div
+          className={cn(
+            'flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br border flex items-center justify-center transition-all duration-300 group-hover:shadow-[0_0_16px_-4px_rgba(13,148,136,0.25)]',
+            iconClassName ?? 'from-[rgba(13,148,136,0.12)] to-[rgba(13,148,136,0.06)] border-[rgba(13,148,136,0.1)] text-[#0d9488]'
+          )}
+        >
           {icon}
         </div>
       </div>

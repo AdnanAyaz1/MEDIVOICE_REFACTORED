@@ -3,15 +3,9 @@
 import { motion } from 'framer-motion';
 import { Check, ArrowRight, Sparkles } from 'lucide-react';
 import { EASE } from '@/constants/landing';
-import type { Plan } from '@/types/landing';
+import type { LandingPricingCardProps } from '@/types/landing';
 
-interface PricingCardProps {
-  plan: Plan;
-  index: number;
-  isAnnual: boolean;
-}
-
-export function PricingCard({ plan, index, isAnnual }: PricingCardProps) {
+export function PricingCard({ plan, index, isAnnual }: LandingPricingCardProps) {
   const displayPrice = () => {
     if (plan.price === 'Custom') return 'Custom';
     if (!isAnnual) return plan.price;

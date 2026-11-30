@@ -1,18 +1,8 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { type ReactNode } from 'react';
+import type { ModalProps } from '@/types';
 import { createPortal } from 'react-dom';
-
-interface ModalProps {
-  open: boolean;
-  onClose: () => void;
-  children: ReactNode;
-  title?: string;
-  description?: string;
-  size?: 'sm' | 'md' | 'lg';
-  className?: string;
-}
 
 const sizeMap = {
   sm: 'max-w-sm',

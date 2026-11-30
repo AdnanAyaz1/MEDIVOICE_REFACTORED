@@ -1,18 +1,8 @@
 'use client';
 
-import { type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import type { DocumentCardProps } from '@/types';
 import { Card } from './Card';
-
-interface DocumentCardProps {
-  title: string;
-  contentPreview?: string;
-  uploadedAt?: string;
-  wordCount?: number;
-  actions?: ReactNode;
-  className?: string;
-  onClick?: () => void;
-}
 
 export function DocumentCard({
   title,
@@ -27,6 +17,7 @@ export function DocumentCard({
     <Card
       hover={!!onClick}
       padding="none"
+      onClick={onClick}
       className={cn(
         'group relative overflow-hidden',
         onClick && 'cursor-pointer',

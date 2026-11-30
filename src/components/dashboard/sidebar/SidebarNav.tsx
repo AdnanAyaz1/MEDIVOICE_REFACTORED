@@ -1,22 +1,9 @@
 'use client';
 
-import { type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-
-interface NavItem {
-  label: string;
-  href: string;
-  icon: ReactNode;
-  badge?: string;
-}
-
-interface SidebarNavProps {
-  items: NavItem[];
-  collapsed?: boolean;
-  className?: string;
-}
+import type { SidebarNavProps } from '@/types';
 
 export function SidebarNav({ items, collapsed = false, className }: SidebarNavProps) {
   const pathname = usePathname();

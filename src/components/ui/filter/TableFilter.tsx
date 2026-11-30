@@ -1,67 +1,28 @@
 'use client';
 
 import { Dropdown } from '@/components/ui/dropdown';
+import { ALL_FILTER_VALUE } from '@/constants/table';
+import { useUrlTableFilter } from '@/hooks';
 import { cn } from '@/lib/utils';
+import type { TableFilterProps } from '@/types';
 import { Check, ChevronDown, ListFilter } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
-
-export interface TableFilterOption {
-  label: string;
-  value: string;
-}
-
-interface TableFilterProps {
-  label: string;
-  options: readonly TableFilterOption[];
-  paramKey?: string;
-
-  initialValue?: string;
-  align?: 'left' | 'right';
-  className?: string;
-}
 
 export function TableFilter({
   label,
   options,
   paramKey,
-
-  initialValue = 'all',
+  initialValue = ALL_FILTER_VALUE,
   align = 'left',
   className,
 }: TableFilterProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [open, setOpen] = useState(false);
-
-  const key = paramKey ?? label.toLowerCase();
-  const selectedValue = searchParams.get(key) ?? initialValue;
-
-  const activeOption = options.find((opt) => opt.value === selectedValue && opt.value !== 'all');
-
-  const handleSelect = (value: string) => {
-    const nextValue = selectedValue === value && value !== 'all' ? 'all' : value;
-
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('page');
-    if (nextValue === 'all') {
-      params.delete(key);
-    } else {
-      params.set(key, nextValue);
-    }
-
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-
-    setOpen(false);
-  };
+  const { open, selectedValue, activeOption, toggleOpen, close, handleSelect } =
+    useUrlTableFilter(label, options, paramKey, initialValue);
 
   return (
     <div className={cn('relative inline-flex', className)}>
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={toggleOpen}
         className={cn(
           'inline-flex items-center gap-2 h-9 px-3 rounded-xl border text-xs font-medium transition-all duration-200 cursor-pointer',
           activeOption
@@ -74,7 +35,7 @@ export function TableFilter({
         <ChevronDown className="w-3.5 h-3.5 opacity-60" />
       </button>
 
-      <Dropdown open={open} onClose={() => setOpen(false)} align={align}>
+      <Dropdown open={open} onClose={close} align={align}>
         <div className="px-1">
           {options.map((opt) => {
             const isSelected = selectedValue === opt.value;

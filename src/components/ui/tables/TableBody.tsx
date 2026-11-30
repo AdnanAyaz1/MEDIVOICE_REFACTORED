@@ -1,19 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { TableSkeletonRows } from '@/components/skeletons';
+import type { TableBodyProps } from '@/types';
 import { TableEmptyState } from './TableEmptyState';
-
-interface TableBodyProps<T> {
-  items: T[];
-  colSpan: number;
-  isLoading?: boolean;
-  skeletonRows?: number;
-  emptyMessage?: string;
-  emptyIcon?: ReactNode;
-  getKey: (item: T, index: number) => string;
-  renderRow: (item: T, index: number) => ReactNode;
-}
 
 export function TableBody<T>({
   items,

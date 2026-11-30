@@ -1,9 +1,8 @@
 'use client';
 
 import { CallsTable } from '@/components/dashboard/calls/CallsTable';
-import { TableFilter } from '@/components/ui/filter';
 import { Pagination } from '@/components/ui/pagination';
-import { SearchBar } from '@/components/ui/search';
+import { TableToolbar } from '@/components/ui/tables';
 import { CALL_COLUMN_FILTERS } from '@/constants/calls';
 import { useCalls } from '@/hooks';
 
@@ -12,18 +11,7 @@ export function CallsView() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <SearchBar placeholder="Search calls..." />
-
-        {CALL_COLUMN_FILTERS.map((filter) => (
-          <TableFilter
-            key={filter.columnId}
-            label={filter.label}
-            paramKey={filter.columnId}
-            options={filter.options}
-          />
-        ))}
-      </div>
+      <TableToolbar searchPlaceholder="Search calls..." filters={CALL_COLUMN_FILTERS} />
 
       <CallsTable calls={calls} isLoading={isLoading} />
 
@@ -32,6 +20,7 @@ export function CallsView() {
         shownCount={showCount}
         totalCount={total}
         pageSize={pageSize}
+        isLoading={isLoading}
         onPageSizeChange={setPageSize}
       />
     </>

@@ -1,6 +1,6 @@
 'use client';
 
-import { FormTextarea } from '@/components/inputs';
+import { FormTextarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import type { ClinicProfileSectionProps } from '@/types/settings';
 import { Building2, Mail, MapPin, Phone } from 'lucide-react';

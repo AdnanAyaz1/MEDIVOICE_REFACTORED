@@ -15,7 +15,6 @@ export * from './useSubscriptionCountdown';
 
 
 // Client UI & Calculation Hooks
-export * from './useRipple';
 export * from './useCalendarView';
 export * from './useKnowledgeDocuments';
 export * from './useAppointments';
@@ -24,12 +23,12 @@ export * from './usePatients';
 export * from './useDashboardOverview';
 export * from './useUploadDocumentForm';
 export * from './useTopNavbar';
-export * from './useTableSearch';
-export * from './useTableSort';
-export * from './useTableFilter';
-export * from './useTablePagination';
 export * from './usePagination';
 export * from './useTableData';
+export * from './useSearchBar';
+export * from './useUrlTableFilter';
+export * from './useTableHeadSort';
+export * from './useClickOutside';
 
 // Landing Page Hooks
 export * from './useNavbar';

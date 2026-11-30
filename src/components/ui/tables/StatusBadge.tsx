@@ -1,12 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-
-interface StatusBadgeProps {
-  label: string;
-  className: string;
-  dotClass: string;
-}
+import type { StatusBadgeProps } from '@/types';
 
 export function StatusBadge({ label, className, dotClass }: StatusBadgeProps) {
   return (

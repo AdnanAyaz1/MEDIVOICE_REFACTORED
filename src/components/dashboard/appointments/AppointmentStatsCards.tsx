@@ -1,44 +1,49 @@
 'use client';
 
+import { StatCard } from '@/components/ui/card';
+import type { AppointmentStatsCardsProps } from '@/types';
 import {
   Calendar as CalendarIcon,
+  CalendarCheck2,
   CheckCircle2,
   Clock,
-  CalendarCheck2,
 } from 'lucide-react';
-import type { AppointmentStatsCardsProps } from '@/types';
 
 export function AppointmentStatsCards({ stats }: AppointmentStatsCardsProps) {
+  const confirmedRate =
+    stats.total > 0
+      ? `${Math.round((stats.confirmed / stats.total) * 100)}% of bookings`
+      : '0% of bookings';
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <div className="p-4 rounded-xl bg-white border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-1">
-          <CalendarIcon className="w-4 h-4 text-teal-600" />
-          Total Bookings
-        </div>
-        <p className="text-2xl font-bold text-slate-900">{stats.total}</p>
-      </div>
-      <div className="p-4 rounded-xl bg-white border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-1">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          Confirmed
-        </div>
-        <p className="text-2xl font-bold text-emerald-700">{stats.confirmed}</p>
-      </div>
-      <div className="p-4 rounded-xl bg-white border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-1">
-          <Clock className="w-4 h-4 text-teal-600" />
-          Scheduled
-        </div>
-        <p className="text-2xl font-bold text-teal-700">{stats.scheduled}</p>
-      </div>
-      <div className="p-4 rounded-xl bg-white border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-2 text-slate-500 text-xs font-medium mb-1">
-          <CalendarCheck2 className="w-4 h-4 text-slate-500" />
-          Completed
-        </div>
-        <p className="text-2xl font-bold text-slate-700">{stats.completed}</p>
-      </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatCard
+        label="Total Bookings"
+        value={stats.total}
+        icon={<CalendarIcon className="w-5 h-5" />}
+        change={{ value: 'All appointments', positive: true }}
+      />
+      <StatCard
+        label="Confirmed"
+        value={stats.confirmed}
+        icon={<CheckCircle2 className="w-5 h-5" />}
+        iconClassName="from-emerald-500/15 to-emerald-500/5 border-emerald-500/15 text-emerald-600"
+        change={{ value: confirmedRate, positive: stats.confirmed > 0 }}
+      />
+      <StatCard
+        label="Scheduled"
+        value={stats.scheduled}
+        icon={<Clock className="w-5 h-5" />}
+        iconClassName="from-amber-500/15 to-amber-500/5 border-amber-500/15 text-amber-600"
+        change={{ value: 'Awaiting confirmation', positive: true }}
+      />
+      <StatCard
+        label="Completed"
+        value={stats.completed}
+        icon={<CalendarCheck2 className="w-5 h-5" />}
+        iconClassName="from-slate-500/10 to-slate-500/5 border-slate-200 text-slate-600"
+        change={{ value: 'Finished visits', positive: true }}
+      />
     </div>
   );
 }

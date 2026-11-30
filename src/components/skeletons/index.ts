@@ -4,6 +4,7 @@ export { AnalyticsSkeleton } from './AnalyticsSkeleton';
 export { CalendarSkeleton } from './CalendarSkeleton';
 export { TablePageSkeleton } from './TablePageSkeleton';
 export { TableSkeletonRows } from './TableSkeletonRows';
+export { PaginationSkeleton } from './PaginationSkeleton';
 export { AuthSkeleton } from './AuthSkeleton';
 export { LoginSkeleton } from './LoginSkeleton';
 export { SignUpSkeleton } from './SignUpSkeleton';

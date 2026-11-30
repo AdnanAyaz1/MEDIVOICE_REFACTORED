@@ -1,11 +1,7 @@
 'use client';
 
+import type { TableRowActionsProps } from '@/types';
 import { Eye, Trash2 } from 'lucide-react';
-
-interface TableRowActionsProps {
-  onView?: () => void;
-  onDelete?: () => void;
-}
 
 export function TableRowActions({ onView, onDelete }: TableRowActionsProps) {
   return (

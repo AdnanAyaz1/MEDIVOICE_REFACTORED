@@ -1,27 +1,9 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { RESULT_CARD_BADGE_VARIANT_MAP } from '@/constants/ui';
 import { cn } from '@/lib/utils';
+import type { ResultCardProps } from '@/types';
 import { Card } from './Card';
-
-interface ResultCardProps {
-  title: string;
-  subtitle?: string;
-  meta?: string;
-  badge?: { label: string; variant?: 'default' | 'success' | 'warning' | 'error' | 'info' };
-  actions?: ReactNode;
-  children?: ReactNode;
-  className?: string;
-  onClick?: () => void;
-}
-
-const badgeVariantMap = {
-  default: 'bg-slate-100 text-slate-600 border-slate-200',
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  warning: 'bg-amber-50 text-amber-700 border-amber-200',
-  error: 'bg-rose-50 text-rose-600 border-rose-200',
-  info: 'bg-gradient-to-br from-[rgba(13,148,136,0.1)] to-[rgba(13,148,136,0.05)] text-[#0d9488] border-[rgba(13,148,136,0.15)]',
-};
 
 export function ResultCard({
   title,
@@ -37,6 +19,7 @@ export function ResultCard({
     <Card
       hover={!!onClick}
       padding="none"
+      onClick={onClick}
       className={cn(
         'group relative overflow-hidden',
         onClick && 'cursor-pointer',
@@ -52,10 +35,12 @@ export function ResultCard({
             <div className="flex items-center gap-2 mb-1">
               <h3 className="text-sm font-semibold text-slate-900 truncate">{title}</h3>
               {badge && (
-                <span className={cn(
-                  'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border',
-                  badgeVariantMap[badge.variant || 'default']
-                )}>
+                <span
+                  className={cn(
+                    'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border',
+                    RESULT_CARD_BADGE_VARIANT_MAP[badge.variant || 'default']
+                  )}
+                >
                   {badge.label}
                 </span>
               )}

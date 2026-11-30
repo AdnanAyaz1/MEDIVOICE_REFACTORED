@@ -1,12 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-
-interface TableContainerProps {
-  children: ReactNode;
-  className?: string;
-}
+import type { TableContainerProps } from '@/types';
 
 export function TableContainer({ children, className }: TableContainerProps) {
   return (

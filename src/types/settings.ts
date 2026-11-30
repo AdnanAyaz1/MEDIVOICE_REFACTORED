@@ -113,3 +113,8 @@ export interface UseBillingSettingsReturn {
   handleSwitchPlan: () => void;
   fetchSubscription: () => Promise<void>;
 }
+
+export interface SettingsTabsNavProps {
+  activeTab: SettingsTabId;
+  onTabChange: (tab: SettingsTabId) => void;
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { MSkeleton } from '@/components/ui/primitives/MSkeleton';
+import { MSkeleton } from '@/components/skeletons';
 import { MarkdownRenderer } from '@/components/ui/markdown';
 import type { DocumentContentViewProps } from '@/types';
 

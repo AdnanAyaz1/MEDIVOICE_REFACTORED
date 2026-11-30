@@ -1,34 +1,10 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { StatusBadge } from '@/components/ui/tables';
+import { CALL_OUTCOME_CONFIG, CALL_SENTIMENT_CONFIG } from '@/constants/calls';
 import { cn } from '@/lib/utils';
+import type { CallCardProps } from '@/types';
 import { Card } from './Card';
-
-interface CallCardProps {
-  patientPhone: string;
-  patientName?: string;
-  duration: string;
-  outcome: 'completed' | 'transferred' | 'missed' | 'failed';
-  summary?: string;
-  time: string;
-  sentiment?: 'positive' | 'neutral' | 'negative';
-  actions?: ReactNode;
-  className?: string;
-  onClick?: () => void;
-}
-
-const outcomeConfig = {
-  completed: { label: 'Completed', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  transferred: { label: 'Transferred', className: 'bg-blue-50 text-blue-600 border-blue-200' },
-  missed: { label: 'Missed', className: 'bg-rose-50 text-rose-600 border-rose-200' },
-  failed: { label: 'Failed', className: 'bg-slate-100 text-slate-500 border-slate-200' },
-};
-
-const sentimentIndicator = {
-  positive: 'bg-emerald-400',
-  neutral: 'bg-slate-300',
-  negative: 'bg-rose-400',
-};
 
 export function CallCard({
   patientPhone,
@@ -42,12 +18,13 @@ export function CallCard({
   className,
   onClick,
 }: CallCardProps) {
-  const config = outcomeConfig[outcome];
+  const config = CALL_OUTCOME_CONFIG[outcome];
 
   return (
     <Card
       hover={!!onClick}
       padding="none"
+      onClick={onClick}
       className={cn(
         'group relative overflow-hidden',
         onClick && 'cursor-pointer',
@@ -64,19 +41,18 @@ export function CallCard({
               <h3 className="text-sm font-semibold text-slate-900 truncate">
                 {patientName || patientPhone}
               </h3>
-              <span className={cn(
-                'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border',
-                config.className
-              )}>
-                {config.label}
-              </span>
+              <StatusBadge
+                label={config.label}
+                className={config.className}
+                dotClass={config.dotClass}
+              />
             </div>
             <p className="text-xs text-slate-500">{patientPhone}</p>
           </div>
 
           <div className="flex items-center gap-3">
             {sentiment && (
-              <div className={cn('w-2 h-2 rounded-full', sentimentIndicator[sentiment])} />
+              <div className={cn('w-2 h-2 rounded-full', CALL_SENTIMENT_CONFIG[sentiment].dotClass)} />
             )}
             <div className="text-right">
               <p className="text-xs font-medium text-slate-600">{duration}</p>

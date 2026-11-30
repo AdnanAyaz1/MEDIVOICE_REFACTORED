@@ -1,13 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-
-interface LoadingProps {
-  size?: 'sm' | 'md' | 'lg';
-  text?: string;
-  fullScreen?: boolean;
-  className?: string;
-}
+import type { LoadingProps } from '@/types';
 
 const sizeMap = {
   sm: 'w-5 h-5',

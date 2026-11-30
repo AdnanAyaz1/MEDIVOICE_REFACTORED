@@ -5,20 +5,31 @@
 export { Card, StatCard, ResultCard, CallCard, AppointmentCard, DocumentCard } from '@/components/ui/card';
 
 // Primitives
-export { MBadge, MButton, MInput, MSkeleton, MEmpty } from '@/components/ui/primitives';
+export { MSkeleton } from '@/components/skeletons';
 
 // Sidebar
 export { Sidebar, SidebarNav } from './sidebar';
 export { DashboardShell } from './DashboardShell';
 
 // Table
-export { DataTable } from '@/components/ui/table';
+export {
+  StatusBadge,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableDateCell,
+  TableEmptyState,
+  TableHead,
+  TableIdentityCell,
+  TableRowActions,
+  TableToolbar,
+} from '@/components/ui/tables';
 
 // Search
 export { SearchBar } from '@/components/ui/search';
 
 // Filter
-export { Filter } from '@/components/ui/filter';
+export { TableFilter } from '@/components/ui/filter';
 
 // Modal
 export { Modal } from '@/components/ui/modal';

@@ -1,5 +1,6 @@
 'use client';
 
+import { PaginationSkeleton } from '@/components/skeletons';
 import { Dropdown } from '@/components/ui/dropdown';
 import { TABLE_PAGE_SIZE_OPTIONS } from '@/constants/table';
 import { usePagination } from '@/hooks';
@@ -12,6 +13,7 @@ export function Pagination({
   shownCount,
   totalCount,
   pageSize,
+  isLoading = false,
   onPageSizeChange,
   className,
 }: PaginationProps) {
@@ -24,6 +26,10 @@ export function Pagination({
     handlePageClick,
     handlePageSizeSelect,
   } = usePagination({ totalPages, pageSize, onPageSizeChange });
+
+  if (isLoading) {
+    return <PaginationSkeleton className={className} />;
+  }
 
   return (
     <nav
