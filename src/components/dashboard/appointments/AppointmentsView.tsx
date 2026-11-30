@@ -5,6 +5,7 @@ import {
   AppointmentStatsCards,
   AppointmentsTable,
 } from '@/components/dashboard/appointments';
+import { ConfirmDeleteModal } from '@/components/ui/modal';
 import { Pagination } from '@/components/ui/pagination';
 import { TableToolbar } from '@/components/ui/tables';
 import { APPOINTMENT_COLUMN_FILTERS } from '@/constants/appointments';
@@ -23,7 +24,11 @@ export function AppointmentsView() {
     selectedAppointment,
     handleViewAppointment,
     closeAppointmentModal,
+    appointmentToCancel,
+    isCancelling,
     handleCancelAppointment,
+    dismissCancelAppointment,
+    confirmCancelAppointment,
   } = useAppointments();
 
   return (
@@ -55,6 +60,18 @@ export function AppointmentsView() {
         appointment={selectedAppointment}
         open={Boolean(selectedAppointment)}
         onClose={closeAppointmentModal}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(appointmentToCancel)}
+        onClose={dismissCancelAppointment}
+        onConfirm={confirmCancelAppointment}
+        title="Cancel Appointment"
+        description="Are you sure you want to cancel this appointment? Its status will be updated to cancelled."
+        itemName={appointmentToCancel?.patientName}
+        confirmLabel="Cancel Appointment"
+        cancelLabel="Keep Appointment"
+        isLoading={isCancelling}
       />
     </>
   );

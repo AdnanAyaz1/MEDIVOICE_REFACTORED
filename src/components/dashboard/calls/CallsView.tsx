@@ -2,6 +2,7 @@
 
 import { CallDetailsModal } from '@/components/dashboard/calls/CallDetailsModal';
 import { CallsTable } from '@/components/dashboard/calls/CallsTable';
+import { ConfirmDeleteModal } from '@/components/ui/modal';
 import { Pagination } from '@/components/ui/pagination';
 import { TableToolbar } from '@/components/ui/tables';
 import { CALL_COLUMN_FILTERS } from '@/constants/calls';
@@ -19,7 +20,11 @@ export function CallsView() {
     selectedCall,
     handleViewCall,
     closeCallModal,
+    callToDelete,
+    isDeleting,
     handleDeleteCall,
+    cancelDeleteCall,
+    confirmDeleteCall,
   } = useCalls();
 
   return (
@@ -46,6 +51,16 @@ export function CallsView() {
         call={selectedCall}
         open={Boolean(selectedCall)}
         onClose={closeCallModal}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(callToDelete)}
+        onClose={cancelDeleteCall}
+        onConfirm={confirmDeleteCall}
+        title="Delete Call Record"
+        description="This will permanently remove the call log and its transcript. This action cannot be undone."
+        itemName={callToDelete?.patientName || callToDelete?.patientPhone}
+        isLoading={isDeleting}
       />
     </>
   );

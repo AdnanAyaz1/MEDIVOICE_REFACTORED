@@ -22,6 +22,8 @@ const APPOINTMENT_FILTER_KEYS = ['status'] as const;
 export function useAppointments() {
   const [stats, setStats] = useState<AppointmentStats>(EMPTY_STATS);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const [appointmentToCancel, setAppointmentToCancel] = useState<Appointment | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const {
     items: appointments,
@@ -50,36 +52,53 @@ export function useAppointments() {
     setSelectedAppointment(null);
   }, []);
 
-  const handleCancelAppointment = useCallback(async (apt: Appointment) => {
+  const handleCancelAppointment = useCallback((apt: Appointment) => {
     if (apt.status === 'cancelled') return;
+    setAppointmentToCancel(apt);
+  }, []);
 
-    const data = await api.patch<{ appointment: Appointment }>(
-      `/api/appointments/${apt.id}`,
-      {
-        body: {},
-        showSuccess: true,
-        successMessage: 'Appointment cancelled.',
-        errorMessage: 'Failed to cancel appointment.',
-      }
-    );
-
-    if (data?.appointment) {
-      cacheRef.current = cacheRef.current.map((item) =>
-        item?.id === apt.id ? data.appointment : item
-      );
-      setAppointments((prev) =>
-        prev.map((item) => (item.id === apt.id ? data.appointment : item))
-      );
-      setSelectedAppointment((prev) =>
-        prev?.id === apt.id ? data.appointment : prev
-      );
-      setStats((prev) => ({
-        ...prev,
-        [apt.status]: prev[apt.status] > 0 ? prev[apt.status] - 1 : 0,
-        cancelled: prev.cancelled + 1,
-      }));
+  const dismissCancelAppointment = useCallback(() => {
+    if (!isCancelling) {
+      setAppointmentToCancel(null);
     }
-  }, [cacheRef, setAppointments]);
+  }, [isCancelling]);
+
+  const confirmCancelAppointment = useCallback(async () => {
+    if (!appointmentToCancel || appointmentToCancel.status === 'cancelled') return;
+    setIsCancelling(true);
+    try {
+      const data = await api.patch<{ appointment: Appointment }>(
+        `/api/appointments/${appointmentToCancel.id}`,
+        {
+          body: {},
+          showSuccess: true,
+          successMessage: 'Appointment cancelled.',
+          errorMessage: 'Failed to cancel appointment.',
+        }
+      );
+
+      if (data?.appointment) {
+        cacheRef.current = cacheRef.current.map((item) =>
+          item?.id === appointmentToCancel.id ? data.appointment : item
+        );
+        setAppointments((prev) =>
+          prev.map((item) => (item.id === appointmentToCancel.id ? data.appointment : item))
+        );
+        setSelectedAppointment((prev) =>
+          prev?.id === appointmentToCancel.id ? data.appointment : prev
+        );
+        setStats((prev) => ({
+          ...prev,
+          [appointmentToCancel.status]:
+            prev[appointmentToCancel.status] > 0 ? prev[appointmentToCancel.status] - 1 : 0,
+          cancelled: prev.cancelled + 1,
+        }));
+        setAppointmentToCancel(null);
+      }
+    } finally {
+      setIsCancelling(false);
+    }
+  }, [appointmentToCancel, cacheRef, setAppointments]);
 
   return {
     appointments,
@@ -93,6 +112,10 @@ export function useAppointments() {
     selectedAppointment,
     handleViewAppointment,
     closeAppointmentModal,
+    appointmentToCancel,
+    isCancelling,
     handleCancelAppointment,
+    dismissCancelAppointment,
+    confirmCancelAppointment,
   };
 }

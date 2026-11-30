@@ -7,6 +7,8 @@ import { useCallback, useState } from 'react';
 
 export function usePatients() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const {
@@ -44,23 +46,40 @@ export function usePatients() {
     setSelectedPatient(null);
   }, []);
 
-  const handleDeletePatient = useCallback(async (patient: Patient) => {
-    const data = await api.delete<{ deleted: boolean; id: string }>(
-      `/api/patients/${patient.id}`,
-      {
-        showSuccess: true,
-        successMessage: 'Patient record deleted.',
-        errorMessage: 'Failed to delete patient record.',
-      }
-    );
+  const handleDeletePatient = useCallback((patient: Patient) => {
+    setPatientToDelete(patient);
+  }, []);
 
-    if (data?.deleted) {
-      cacheRef.current = cacheRef.current.filter((item) => item?.id !== patient.id);
-      setPatients((prev) => prev.filter((item) => item.id !== patient.id));
-      setTotal((prev) => (prev > 0 ? prev - 1 : 0));
-      setSelectedPatient((prev) => (prev?.id === patient.id ? null : prev));
+  const cancelDeletePatient = useCallback(() => {
+    if (!isDeleting) {
+      setPatientToDelete(null);
     }
-  }, [cacheRef, setPatients, setTotal]);
+  }, [isDeleting]);
+
+  const confirmDeletePatient = useCallback(async () => {
+    if (!patientToDelete) return;
+    setIsDeleting(true);
+    try {
+      const data = await api.delete<{ deleted: boolean; id: string }>(
+        `/api/patients/${patientToDelete.id}`,
+        {
+          showSuccess: true,
+          successMessage: 'Patient record deleted.',
+          errorMessage: 'Failed to delete patient record.',
+        }
+      );
+
+      if (data?.deleted) {
+        cacheRef.current = cacheRef.current.filter((item) => item?.id !== patientToDelete.id);
+        setPatients((prev) => prev.filter((item) => item.id !== patientToDelete.id));
+        setTotal((prev) => (prev > 0 ? prev - 1 : 0));
+        setSelectedPatient((prev) => (prev?.id === patientToDelete.id ? null : prev));
+        setPatientToDelete(null);
+      }
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [cacheRef, patientToDelete, setPatients, setTotal]);
 
   return {
     patients,
@@ -77,6 +96,10 @@ export function usePatients() {
     handlePatientCreated,
     handleViewPatient,
     closePatientModal,
+    patientToDelete,
+    isDeleting,
     handleDeletePatient,
+    cancelDeletePatient,
+    confirmDeletePatient,
   };
 }

@@ -7,6 +7,7 @@ import {
   UploadDocumentModal,
 } from '@/components/dashboard/knowledge';
 import { Button } from '@/components/ui/button';
+import { ConfirmDeleteModal } from '@/components/ui/modal';
 import { Pagination } from '@/components/ui/pagination';
 import { TableToolbar } from '@/components/ui/tables';
 import { DOCUMENT_COLUMN_FILTERS } from '@/constants/knowledge';
@@ -29,7 +30,11 @@ export function KnowledgeView() {
     closeDocumentModal,
     handleUploadDocument,
     handleViewDocument,
+    documentToDelete,
+    isDeleting,
     handleDeleteDocument,
+    cancelDeleteDocument,
+    confirmDeleteDocument,
   } = useKnowledgeDocuments();
 
   return (
@@ -77,6 +82,16 @@ export function KnowledgeView() {
         document={selectedDocument}
         open={Boolean(selectedDocument)}
         onClose={closeDocumentModal}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(documentToDelete)}
+        onClose={cancelDeleteDocument}
+        onConfirm={confirmDeleteDocument}
+        title="Delete Document"
+        description="This will remove the document and all indexed chunks from your AI receptionist knowledge base."
+        itemName={documentToDelete?.title}
+        isLoading={isDeleting}
       />
     </>
   );

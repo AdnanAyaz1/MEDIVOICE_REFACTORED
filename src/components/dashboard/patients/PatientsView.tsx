@@ -7,6 +7,7 @@ import {
   PatientsTable,
 } from '@/components/dashboard/patients';
 import { Button } from '@/components/ui/button';
+import { ConfirmDeleteModal } from '@/components/ui/modal';
 import { Pagination } from '@/components/ui/pagination';
 import { TableToolbar } from '@/components/ui/tables';
 import { usePatients } from '@/hooks';
@@ -28,7 +29,11 @@ export function PatientsView() {
     handlePatientCreated,
     handleViewPatient,
     closePatientModal,
+    patientToDelete,
+    isDeleting,
     handleDeletePatient,
+    cancelDeletePatient,
+    confirmDeletePatient,
   } = usePatients();
 
   return (
@@ -76,6 +81,16 @@ export function PatientsView() {
         open={isAddOpen}
         onClose={closeAddModal}
         onCreated={handlePatientCreated}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(patientToDelete)}
+        onClose={cancelDeletePatient}
+        onConfirm={confirmDeletePatient}
+        title="Delete Patient Record"
+        description="This will permanently delete the patient profile and associated history. This action cannot be undone."
+        itemName={patientToDelete?.name}
+        isLoading={isDeleting}
       />
     </>
   );

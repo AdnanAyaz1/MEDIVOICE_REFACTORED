@@ -135,3 +135,15 @@ export interface ModalProps {
   className?: string;
 }
 
+export interface ConfirmDeleteModalProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void | Promise<void>;
+  title: string;
+  description: string;
+  itemName?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  isLoading?: boolean;
+}
+

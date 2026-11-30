@@ -13,6 +13,8 @@ const DOCUMENT_FILTER_KEYS = ['status'] as const;
 
 export function useKnowledgeDocuments() {
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
+  const [documentToDelete, setDocumentToDelete] = useState<Document | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   const {
@@ -80,23 +82,40 @@ export function useKnowledgeDocuments() {
     setSelectedDocument(null);
   }, []);
 
-  const handleDeleteDocument = useCallback(async (doc: Document) => {
-    const data = await api.delete<{ deleted: boolean; id: string }>(
-      `/api/documents/${doc.id}`,
-      {
-        showSuccess: true,
-        successMessage: 'Document deleted.',
-        errorMessage: 'Failed to delete document.',
-      }
-    );
+  const handleDeleteDocument = useCallback((doc: Document) => {
+    setDocumentToDelete(doc);
+  }, []);
 
-    if (data?.deleted) {
-      cacheRef.current = cacheRef.current.filter((item) => item?.id !== doc.id);
-      setDocuments((prev) => prev.filter((item) => item.id !== doc.id));
-      setTotal((prev) => (prev > 0 ? prev - 1 : 0));
-      setSelectedDocument((prev) => (prev?.id === doc.id ? null : prev));
+  const cancelDeleteDocument = useCallback(() => {
+    if (!isDeleting) {
+      setDocumentToDelete(null);
     }
-  }, [cacheRef, setDocuments, setTotal]);
+  }, [isDeleting]);
+
+  const confirmDeleteDocument = useCallback(async () => {
+    if (!documentToDelete) return;
+    setIsDeleting(true);
+    try {
+      const data = await api.delete<{ deleted: boolean; id: string }>(
+        `/api/documents/${documentToDelete.id}`,
+        {
+          showSuccess: true,
+          successMessage: 'Document deleted.',
+          errorMessage: 'Failed to delete document.',
+        }
+      );
+
+      if (data?.deleted) {
+        cacheRef.current = cacheRef.current.filter((item) => item?.id !== documentToDelete.id);
+        setDocuments((prev) => prev.filter((item) => item.id !== documentToDelete.id));
+        setTotal((prev) => (prev > 0 ? prev - 1 : 0));
+        setSelectedDocument((prev) => (prev?.id === documentToDelete.id ? null : prev));
+        setDocumentToDelete(null);
+      }
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [cacheRef, documentToDelete, setDocuments, setTotal]);
 
   return {
     documents,
@@ -114,6 +133,10 @@ export function useKnowledgeDocuments() {
     closeUploadModal,
     handleUploadDocument,
     handleViewDocument,
+    documentToDelete,
+    isDeleting,
     handleDeleteDocument,
+    cancelDeleteDocument,
+    confirmDeleteDocument,
   };
 }

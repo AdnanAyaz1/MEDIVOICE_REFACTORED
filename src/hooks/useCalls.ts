@@ -21,6 +21,8 @@ export function useCalls() {
   const [isLoading, setIsLoading] = useState(true);
   const [total, setTotal] = useState(0);
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);
+  const [callToDelete, setCallToDelete] = useState<Call | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // step 3 .... get the page number and the page size and then calculate the batch size ... these are one of the most important states
   const page = Number(searchParams.get('page')) || 1;
@@ -160,23 +162,40 @@ export function useCalls() {
     setSelectedCall(null);
   }, []);
 
-  const handleDeleteCall = useCallback(async (call: Call) => {
-    const data = await api.delete<{ deleted: boolean; id: string }>(
-      `/api/calls/${call.id}`,
-      {
-        showSuccess: true,
-        successMessage: 'Call record deleted.',
-        errorMessage: 'Failed to delete call record.',
-      }
-    );
-
-    if (data?.deleted) {
-      cacheRef.current = cacheRef.current.filter((item) => item?.id !== call.id);
-      setCalls((prev) => prev.filter((item) => item.id !== call.id));
-      setTotal((prev) => (prev > 0 ? prev - 1 : 0));
-      setSelectedCall((prev) => (prev?.id === call.id ? null : prev));
-    }
+  const handleDeleteCall = useCallback((call: Call) => {
+    setCallToDelete(call);
   }, []);
+
+  const cancelDeleteCall = useCallback(() => {
+    if (!isDeleting) {
+      setCallToDelete(null);
+    }
+  }, [isDeleting]);
+
+  const confirmDeleteCall = useCallback(async () => {
+    if (!callToDelete) return;
+    setIsDeleting(true);
+    try {
+      const data = await api.delete<{ deleted: boolean; id: string }>(
+        `/api/calls/${callToDelete.id}`,
+        {
+          showSuccess: true,
+          successMessage: 'Call record deleted.',
+          errorMessage: 'Failed to delete call record.',
+        }
+      );
+
+      if (data?.deleted) {
+        cacheRef.current = cacheRef.current.filter((item) => item?.id !== callToDelete.id);
+        setCalls((prev) => prev.filter((item) => item.id !== callToDelete.id));
+        setTotal((prev) => (prev > 0 ? prev - 1 : 0));
+        setSelectedCall((prev) => (prev?.id === callToDelete.id ? null : prev));
+        setCallToDelete(null);
+      }
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [callToDelete]);
 
   return {
     calls,
@@ -189,6 +208,10 @@ export function useCalls() {
     selectedCall,
     handleViewCall,
     closeCallModal,
+    callToDelete,
+    isDeleting,
     handleDeleteCall,
+    cancelDeleteCall,
+    confirmDeleteCall,
   };
 }
