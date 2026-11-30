@@ -16,6 +16,7 @@ export * from './useSubscriptionCountdown';
 
 // Client UI & Calculation Hooks
 export * from './useCalendarView';
+export * from './useFullCalendarHandlers';
 export * from './useKnowledgeDocuments';
 export * from './useAppointments';
 export * from './useCalls';

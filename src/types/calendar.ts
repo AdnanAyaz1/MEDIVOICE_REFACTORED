@@ -1,3 +1,4 @@
+import type { EventContentArg } from '@fullcalendar/core';
 import type { Appointment } from './appointments';
 
 export type CalendarViewType = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
@@ -30,6 +31,10 @@ export interface FullCalendarViewProps {
   events: CalendarEventProps[];
   onSelectAppointment: (appointment: Appointment) => void;
   initialView?: 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay';
+}
+
+export interface CalendarEventCardProps {
+  eventInfo: EventContentArg;
 }
 
 export interface CalendarStatusTheme {

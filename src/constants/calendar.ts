@@ -3,6 +3,32 @@ import type { CalendarFilterOption } from '@/types';
 
 export const CALENDAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+export const CALENDAR_DEFAULT_STATUS = 'scheduled' as const;
+export const CALENDAR_TIMEGRID_PREFIX = 'timeGrid' as const;
+export const CALENDAR_TIMEGRID_DAY_VIEW = 'timeGridDay' as const;
+export const CALENDAR_UNKNOWN_PATIENT = 'Unknown Patient' as const;
+export const CALENDAR_TIMEGRID_EXPANDED_MIN_DURATION = 45;
+
+export const FULLCALENDAR_CONFIG = {
+  timeZone: 'UTC',
+  headerToolbar: {
+    left: 'prev,today,next',
+    center: 'title',
+    right: 'dayGridMonth,timeGridWeek,timeGridDay',
+  },
+  dayMaxEvents: 3,
+  aspectRatio: 1.6,
+  slotMinTime: '00:00:00',
+  slotMaxTime: '24:00:00',
+  scrollTime: '08:00:00',
+  buttonText: {
+    today: 'Today',
+    month: 'Month',
+    week: 'Week',
+    day: 'Day',
+  },
+} as const;
+
 export const CALENDAR_PAGE_VARIANTS: Variants = {
   hidden: { opacity: 0, y: 12 },
   visible: {

@@ -1,0 +1,139 @@
+.fullcalendar-medivoice .fc {
+  --fc-border-color: rgba(13, 148, 136, 0.08);
+  --fc-page-bg-color: transparent;
+  --fc-today-bg-color: rgba(13, 148, 136, 0.04);
+  font-family: inherit;
+}
+
+/* Toolbar Header */
+.fullcalendar-medivoice .fc-toolbar {
+  margin-bottom: 1.5rem !important;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.fullcalendar-medivoice .fc-toolbar-title {
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+/* Buttons */
+.fullcalendar-medivoice .fc-button {
+  background-color: #ffffff !important;
+  border-color: rgba(13, 148, 136, 0.15) !important;
+  color: #334155 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  padding: 0.4rem 0.75rem !important;
+  border-radius: 0.625rem !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  transition: all 0.15s ease-in-out;
+  text-transform: capitalize;
+}
+
+.fullcalendar-medivoice .fc-button:hover {
+  background-color: rgba(13, 148, 136, 0.06) !important;
+  border-color: rgba(13, 148, 136, 0.3) !important;
+  color: #0d9488 !important;
+}
+
+.fullcalendar-medivoice .fc-button-active {
+  background-color: #0d9488 !important;
+  border-color: #0d9488 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px -2px rgba(13, 148, 136, 0.4) !important;
+}
+
+.fullcalendar-medivoice .fc-button-primary:disabled {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #94a3b8 !important;
+  opacity: 0.6;
+}
+
+/* Column Headers */
+.fullcalendar-medivoice .fc-col-header {
+  background-color: rgba(248, 250, 252, 0.8);
+  border-radius: 0.5rem;
+}
+
+.fullcalendar-medivoice .fc-col-header-cell {
+  padding: 0.5rem 0 !important;
+  border-color: rgba(13, 148, 136, 0.08) !important;
+}
+
+.fullcalendar-medivoice .fc-col-header-cell-cushion {
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Day Cells */
+.fullcalendar-medivoice .fc-daygrid-day-frame {
+  min-height: 90px;
+  padding: 4px;
+}
+
+.fullcalendar-medivoice .fc-daygrid-day-number {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #334155;
+  padding: 4px 6px !important;
+}
+
+.fullcalendar-medivoice .fc-day-other .fc-daygrid-day-number {
+  color: #94a3b8;
+}
+
+.fullcalendar-medivoice .fc-day-today .fc-daygrid-day-number {
+  background-color: #0d9488;
+  color: #ffffff;
+  border-radius: 9999px;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.2rem;
+}
+
+/* Event containers */
+.fullcalendar-medivoice .fc-event {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 1px 2px;
+}
+
+.fullcalendar-medivoice .fc-event-main {
+  height: 100%;
+  padding: 0;
+}
+
+.fullcalendar-medivoice .fc-daygrid-event-harness {
+  margin-bottom: 2px;
+}
+
+.fullcalendar-medivoice .fc-timegrid-slot {
+  height: 2.25rem;
+}
+
+.fullcalendar-medivoice .fc-timegrid-slot-label-cushion {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.fullcalendar-medivoice .fc-timegrid-now-indicator-line {
+  border-color: #0d9488;
+}
+
+.fullcalendar-medivoice .fc-timegrid-now-indicator-arrow {
+  border-color: #0d9488;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+}
