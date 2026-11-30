@@ -3,13 +3,13 @@
 import { CalendarEventCard } from '@/components/dashboard/calendar/CalendarEventCard';
 import { FULLCALENDAR_CONFIG } from '@/constants';
 import { useFullCalendarHandlers } from '@/hooks';
-import '@/styles/fullcalendar.css';
 import type { FullCalendarViewProps } from '@/types';
 import type { EventContentArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
+import '../../../styles/fullcalendar.css';
 
 const PLUGINS = [dayGridPlugin, timeGridPlugin, interactionPlugin];
 const renderEventContent = (eventInfo: EventContentArg) => (

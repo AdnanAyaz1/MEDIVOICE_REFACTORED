@@ -197,3 +197,6 @@ button:focus-visible {
     border-radius: 30px;
   }
 }
+
+
+@import '../styles/fullcalendar.css';
