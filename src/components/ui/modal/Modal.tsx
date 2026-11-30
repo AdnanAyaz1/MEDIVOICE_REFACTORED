@@ -5,7 +5,6 @@ import { useModal } from '@/hooks';
 import { cn } from '@/lib/utils';
 import type { ModalProps } from '@/types';
 import { AnimatePresence, motion } from 'framer-motion';
-import { createPortal } from 'react-dom';
 
 export function Modal({
   open,
@@ -16,11 +15,9 @@ export function Modal({
   size = 'md',
   className,
 }: ModalProps) {
-  const mounted = useModal(open, onClose);
+  useModal(open, onClose);
 
-  if (!mounted) return null;
-
-  return createPortal(
+  return (
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -84,7 +81,6 @@ export function Modal({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>,
-    document.body
+    </AnimatePresence>
   );
 }
