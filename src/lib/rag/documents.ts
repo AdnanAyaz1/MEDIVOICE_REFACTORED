@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
-import { getOrSetCache } from '@/lib/cache/server-cache';
+import { getOrSetCache, invalidateCacheByPrefix } from '@/lib/cache/server-cache';
+import { AppError } from '@/lib/errors/app-errors';
 import { accelerateCache, prisma } from '@/lib/prisma';
 import type { DocumentsQueryInput } from '@/lib/validations/knowledge';
 
@@ -102,4 +103,29 @@ export async function listClinicDocuments({
 
     return { documents, total };
   });
+}
+
+export async function deleteClinicDocument({
+  clinicId,
+  documentId,
+}: {
+  clinicId: string;
+  documentId: string;
+}) {
+  const existing = await prisma.document.findFirst({
+    where: { id: documentId, clinicId },
+    select: { id: true },
+  });
+
+  if (!existing) {
+    throw new AppError('Document not found.', 404, 'RECORD_NOT_FOUND');
+  }
+
+  await prisma.document.delete({
+    where: { id: documentId },
+  });
+
+  invalidateCacheByPrefix(`documents:${clinicId}:`);
+
+  return { deleted: true, id: documentId };
 }

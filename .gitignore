@@ -46,3 +46,7 @@ src/lib/api-client.test.ts
 
 .vercel
 .env*
+
+
+# guides
+docs/guides/

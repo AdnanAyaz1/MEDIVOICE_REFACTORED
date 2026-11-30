@@ -76,9 +76,27 @@ export function useKnowledgeDocuments() {
     setSelectedDocument(doc);
   }, []);
 
-  const handleDeleteDocument = useCallback((doc: Document) => {
-    void doc;
+  const closeDocumentModal = useCallback(() => {
+    setSelectedDocument(null);
   }, []);
+
+  const handleDeleteDocument = useCallback(async (doc: Document) => {
+    const data = await api.delete<{ deleted: boolean; id: string }>(
+      `/api/documents/${doc.id}`,
+      {
+        showSuccess: true,
+        successMessage: 'Document deleted.',
+        errorMessage: 'Failed to delete document.',
+      }
+    );
+
+    if (data?.deleted) {
+      cacheRef.current = cacheRef.current.filter((item) => item?.id !== doc.id);
+      setDocuments((prev) => prev.filter((item) => item.id !== doc.id));
+      setTotal((prev) => (prev > 0 ? prev - 1 : 0));
+      setSelectedDocument((prev) => (prev?.id === doc.id ? null : prev));
+    }
+  }, [cacheRef, setDocuments, setTotal]);
 
   return {
     documents,
@@ -90,6 +108,7 @@ export function useKnowledgeDocuments() {
     setPageSize,
     selectedDocument,
     setSelectedDocument,
+    closeDocumentModal,
     isUploadOpen,
     openUploadModal,
     closeUploadModal,

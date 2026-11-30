@@ -15,16 +15,19 @@ export const TOP_NAV_NOTIFICATIONS = [
     title: 'New call completed',
     desc: 'Patient call ended successfully',
     time: '2m ago',
+    href: '/dashboard/calls',
   },
   {
     title: 'Appointment booked',
     desc: 'Dr. Smith — 3:00 PM today',
     time: '15m ago',
+    href: '/dashboard/appointments',
   },
   {
     title: 'Document uploaded',
     desc: 'New knowledge base article added',
     time: '1h ago',
+    href: '/dashboard/knowledge',
   },
 ] as const;
 

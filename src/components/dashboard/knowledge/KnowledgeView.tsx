@@ -1,7 +1,11 @@
 'use client';
 
 import { PageHeader } from '@/components/dashboard/PageHeader';
-import { KnowledgeBaseTable, UploadDocumentModal } from '@/components/dashboard/knowledge';
+import {
+  DocumentDetailsModal,
+  KnowledgeBaseTable,
+  UploadDocumentModal,
+} from '@/components/dashboard/knowledge';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/ui/pagination';
 import { TableToolbar } from '@/components/ui/tables';
@@ -21,6 +25,8 @@ export function KnowledgeView() {
     isUploadOpen,
     openUploadModal,
     closeUploadModal,
+    selectedDocument,
+    closeDocumentModal,
     handleUploadDocument,
     handleViewDocument,
     handleDeleteDocument,
@@ -65,6 +71,12 @@ export function KnowledgeView() {
         open={isUploadOpen}
         onClose={closeUploadModal}
         onUpload={handleUploadDocument}
+      />
+
+      <DocumentDetailsModal
+        document={selectedDocument}
+        open={Boolean(selectedDocument)}
+        onClose={closeDocumentModal}
       />
     </>
   );

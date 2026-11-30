@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Dropdown } from '@/components/ui/dropdown';
 import { TOP_NAV_NOTIFICATIONS, TOP_NAV_PROFILE_ITEMS } from '@/constants/ui';
 import { useTopNavbar } from '@/hooks';
@@ -22,6 +23,7 @@ export function TopNavbar() {
         <div className="relative">
           <button
             type="button"
+            aria-label="Notifications"
             onClick={() => {
               setNotificationsOpen(!notificationsOpen);
               setProfileOpen(false);
@@ -43,8 +45,10 @@ export function TopNavbar() {
             </div>
             <div className="p-2 max-h-64 overflow-y-auto">
               {TOP_NAV_NOTIFICATIONS.map((n, i) => (
-                <div
+                <Link
                   key={i}
+                  href={n.href}
+                  onClick={() => setNotificationsOpen(false)}
                   className="flex gap-3 p-2.5 rounded-xl hover:bg-[rgba(13,148,136,0.04)] transition-colors cursor-pointer"
                 >
                   <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[rgba(13,148,136,0.1)] to-[rgba(13,148,136,0.05)] flex items-center justify-center flex-shrink-0">
@@ -55,16 +59,17 @@ export function TopNavbar() {
                     <p className="text-[11px] text-slate-400 truncate">{n.desc}</p>
                   </div>
                   <span className="text-[10px] text-slate-300 whitespace-nowrap">{n.time}</span>
-                </div>
+                </Link>
               ))}
             </div>
             <div className="p-3 border-t border-[rgba(13,148,136,0.06)]">
-              <button
-                type="button"
-                className="w-full text-center text-xs font-semibold text-[#0d9488] hover:text-[#0f766e] transition-colors cursor-pointer"
+              <Link
+                href="/dashboard/calls"
+                onClick={() => setNotificationsOpen(false)}
+                className="block w-full text-center text-xs font-semibold text-[#0d9488] hover:text-[#0f766e] transition-colors cursor-pointer"
               >
                 View all notifications
-              </button>
+              </Link>
             </div>
           </Dropdown>
         </div>

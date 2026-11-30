@@ -4,7 +4,7 @@ import { ALL_FILTER_VALUE, BATCH_SIZE_MULTIPLIER, DEFAULT_PAGE_SIZE } from '@/co
 import { api } from '@/lib/api-client';
 import type { Call, CallsListResponse } from '@/types';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function useCalls() {
   // step 1 : take out the filter and sorting search params
@@ -20,6 +20,7 @@ export function useCalls() {
   const [calls, setCalls] = useState<Call[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [total, setTotal] = useState(0);
+  const [selectedCall, setSelectedCall] = useState<Call | null>(null);
 
   // step 3 .... get the page number and the page size and then calculate the batch size ... these are one of the most important states
   const page = Number(searchParams.get('page')) || 1;
@@ -151,6 +152,32 @@ export function useCalls() {
 
   const showCount = (page - 1) * pageSize + calls.length;
 
+  const handleViewCall = useCallback((call: Call) => {
+    setSelectedCall(call);
+  }, []);
+
+  const closeCallModal = useCallback(() => {
+    setSelectedCall(null);
+  }, []);
+
+  const handleDeleteCall = useCallback(async (call: Call) => {
+    const data = await api.delete<{ deleted: boolean; id: string }>(
+      `/api/calls/${call.id}`,
+      {
+        showSuccess: true,
+        successMessage: 'Call record deleted.',
+        errorMessage: 'Failed to delete call record.',
+      }
+    );
+
+    if (data?.deleted) {
+      cacheRef.current = cacheRef.current.filter((item) => item?.id !== call.id);
+      setCalls((prev) => prev.filter((item) => item.id !== call.id));
+      setTotal((prev) => (prev > 0 ? prev - 1 : 0));
+      setSelectedCall((prev) => (prev?.id === call.id ? null : prev));
+    }
+  }, []);
+
   return {
     calls,
     total,
@@ -159,5 +186,9 @@ export function useCalls() {
     showCount,
     pageSize,
     setPageSize,
+    selectedCall,
+    handleViewCall,
+    closeCallModal,
+    handleDeleteCall,
   };
 }

@@ -43,3 +43,7 @@ export const documentsQuerySchema = z.object({
 });
 
 export type DocumentsQueryInput = z.infer<typeof documentsQuerySchema>;
+
+export const documentIdParamSchema = z.object({
+  documentId: z.string().trim().min(1, 'Document ID is required'),
+});
