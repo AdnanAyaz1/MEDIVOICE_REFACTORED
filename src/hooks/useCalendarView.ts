@@ -21,14 +21,35 @@ export function useCalendarView() {
   const requestIdRef = useRef(0);
 
   const fetchAppointments = useCallback(async () => {
+    // Increment requestId so stale out-of-order responses are ignored if the filter changes mid-flight
     const requestId = ++requestIdRef.current;
     setIsLoading(true);
+
+    // Example query: "skip=0&take=200&status=confirmed" (or "skip=0&take=200" when statusFilter === "all")
     const query = buildTableQueryString({
       skip: 0,
       take: 200,
       filters: { status: statusFilter },
     });
 
+    /*
+     * Example API output (`data`):
+     * {
+     *   appointments: [
+     *     {
+     *       id: "apt_01",
+     *       patientName: "Sarah Johnson",
+     *       patientPhone: "+1-555-0142",
+     *       date: "2026-11-30T10:00:00.000Z",
+     *       duration: 45,
+     *       status: "confirmed",
+     *       reason: "Annual Checkup",
+     *       createdAt: "2026-11-28T09:15:00.000Z"
+     *     }
+     *   ],
+     *   total: 1
+     * }
+     */
     const data = await api.get<AppointmentsListResponse>(
       `/api/appointments?${query}`,
       {
@@ -48,6 +69,21 @@ export function useCalendarView() {
     void fetchAppointments();
   }, [fetchAppointments]);
 
+  /*
+   * Maps each Appointment into a FullCalendar event object:
+   * Input `apt`: { id: "apt_01", patientName: "Sarah Johnson", date: "2026-11-30T10:00:00.000Z", duration: 45, status: "confirmed", reason: "Annual Checkup" }
+   * Output event:
+   * {
+   *   id: "apt_01",
+   *   title: "Sarah Johnson",
+   *   start: "2026-11-30T10:00:00.000Z",
+   *   end: "2026-11-30T10:45:00.000Z",
+   *   backgroundColor: "rgba(16, 185, 129, 0.12)",
+   *   borderColor: "#10b981",
+   *   textColor: "#065f46",
+   *   extendedProps: { appointment: apt, patientName: "Sarah Johnson", patientPhone: "+1-555-0142", status: "confirmed", duration: 45, reason: "Annual Checkup" }
+   * }
+   */
   const events: CalendarEventProps[] = useMemo(() => {
     return appointments.map((apt) => {
       const style = STATUS_EVENT_STYLES[apt.status] || STATUS_EVENT_STYLES.scheduled;

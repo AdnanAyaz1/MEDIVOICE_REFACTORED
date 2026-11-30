@@ -11,13 +11,15 @@ export function AppointmentDetailsModal({
   open,
   onClose,
 }: AppointmentDetailsModalProps) {
-  if (!appointment) return null;
-
-  const status = APPOINTMENT_STATUS_CONFIG[appointment.status] ?? APPOINTMENT_STATUS_CONFIG.scheduled;
+  const status =
+    appointment
+      ? (APPOINTMENT_STATUS_CONFIG[appointment.status] ?? APPOINTMENT_STATUS_CONFIG.scheduled)
+      : APPOINTMENT_STATUS_CONFIG.scheduled;
 
   return (
-    <Modal open={open} onClose={onClose} title="Appointment Details" size="lg">
-      <div className="space-y-5">
+    <Modal open={open && Boolean(appointment)} onClose={onClose} title="Appointment Details" size="lg">
+      {appointment && (
+        <div className="space-y-5">
         {/* Patient & Status */}
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -64,8 +66,9 @@ export function AppointmentDetailsModal({
           <span className="text-xs font-semibold text-slate-700">
             {formatDate(appointment.createdAt)} at {formatTime(appointment.createdAt)}
           </span>
+          </div>
         </div>
-      </div>
+      )}
     </Modal>
   );
 }

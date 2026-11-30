@@ -19,39 +19,41 @@ export default function CalendarPage() {
   } = useCalendarView();
 
   return (
-    <motion.div
-      className="space-y-6"
-      variants={APPOINTMENT_PAGE_VARIANTS}
-      initial="hidden"
-      animate="visible"
-    >
-      <PageHeader
-        title="Calendar"
-        description="View and manage clinic appointments across month, week, and day views."
-        actions={
-          <TableFilter
-            label="Status"
-            paramKey="status"
-            options={APPOINTMENT_COLUMN_FILTERS[0].options}
-            align="right"
-          />
-        }
-      />
-
-      {isLoading ? (
-        <SettingsSkeleton />
-      ) : (
-        <FullCalendarView
-          events={events}
-          onSelectAppointment={handleSelectAppointment}
+    <>
+      <motion.div
+        className="space-y-6"
+        variants={APPOINTMENT_PAGE_VARIANTS}
+        initial="hidden"
+        animate="visible"
+      >
+        <PageHeader
+          title="Calendar"
+          description="View and manage clinic appointments across month, week, and day views."
+          actions={
+            <TableFilter
+              label="Status"
+              paramKey="status"
+              options={APPOINTMENT_COLUMN_FILTERS[0].options}
+              align="right"
+            />
+          }
         />
-      )}
+
+        {isLoading ? (
+          <SettingsSkeleton />
+        ) : (
+          <FullCalendarView
+            events={events}
+            onSelectAppointment={handleSelectAppointment}
+          />
+        )}
+      </motion.div>
 
       <AppointmentDetailsModal
         appointment={selectedAppointment}
         open={Boolean(selectedAppointment)}
         onClose={closeAppointmentModal}
       />
-    </motion.div>
+    </>
   );
 }
