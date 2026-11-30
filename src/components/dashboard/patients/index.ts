@@ -4,3 +4,4 @@ export { AddPatientModal } from './AddPatientModal';
 export { PatientFormFields } from './PatientFormFields';
 export { PatientFormActions } from './PatientFormActions';
 export { PatientsTable } from './PatientsTable';
+export { PatientsView } from './PatientsView';

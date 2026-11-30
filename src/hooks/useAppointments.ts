@@ -1,14 +1,13 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
+import { useTableData } from '@/hooks/useTableData';
 import { api } from '@/lib/api-client';
 import type {
   Appointment,
   AppointmentsListResponse,
   AppointmentStats,
 } from '@/types';
-import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 const EMPTY_STATS: AppointmentStats = {
   total: 0,
@@ -18,149 +17,30 @@ const EMPTY_STATS: AppointmentStats = {
   cancelled: 0,
 };
 
+const APPOINTMENT_FILTER_KEYS = ['status'] as const;
+
 export function useAppointments() {
-  const searchParams = useSearchParams();
-
-  const search = searchParams.get('search') ?? '';
-  const status = searchParams.get('status') ?? '';
-  const sortBy = searchParams.get('sortBy') ?? '';
-  const sortOrder = searchParams.get('sortOrder') ?? '';
-
-  const page = Number(searchParams.get('page')) || 1;
-
-  const [pageSize, setPageSize] = useState(10);
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [stats, setStats] = useState<AppointmentStats>(EMPTY_STATS);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
 
-  const batchSize = pageSize * 4;
-
-  // Stores records at their actual positions.
-  const cacheRef = useRef<Appointment[]>([]);
-
-  // Tracks which filters the cache belongs to.
-  const cacheKeyRef = useRef('');
-
-  // Tracks the currently active API request.
-  const abortControllerRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    const filtersKey = JSON.stringify({
-      search,
-      status,
-      sortBy,
-      sortOrder,
-      pageSize,
-    });
-
-    // Cancel the previous request.
-    abortControllerRef.current?.abort();
-    abortControllerRef.current = null;
-
-    // Reset cache when filters or sorting change.
-    if (cacheKeyRef.current !== filtersKey) {
-      cacheRef.current = [];
-      cacheKeyRef.current = filtersKey;
-      setTotal(0);
-    }
-
-    const startIndex = (page - 1) * pageSize;
-    const endIndex = page * pageSize;
-
-    // Check whether the requested page is already cached.
-    const cachedRecords = cacheRef.current.slice(startIndex, endIndex);
-
-    if (
-      total > 0 &&
-      startIndex < total &&
-      cachedRecords.length === Math.min(pageSize, total - startIndex) &&
-      cachedRecords.every(Boolean)
-    ) {
-      setAppointments(cachedRecords);
-      setIsLoading(false);
-      return;
-    }
-
-    // Handle pages beyond the available records.
-    if (total > 0 && startIndex >= total) {
-      setAppointments([]);
-      setIsLoading(false);
-      return;
-    }
-
-    setIsLoading(true);
-
-    // Find the batch required by the selected page.
-    const batchStart = Math.floor(startIndex / batchSize) * batchSize;
-
-    // Create a new request controller.
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    async function fetchAppointments() {
-      try {
-        const params = new URLSearchParams({
-          skip: String(batchStart),
-          take: String(batchSize),
-        });
-
-        if (search) params.set('search', search);
-
-        if (status && status !== 'all') {
-          params.set('status', status);
-        }
-
-        if (sortBy && ['asc', 'desc'].includes(sortOrder)) {
-          params.set('sortBy', sortBy);
-          params.set('sortOrder', sortOrder);
-        }
-
-        const data = await api.get<AppointmentsListResponse>(
-          `/api/appointments?${params.toString()}`,
-          {
-            errorMessage: 'Failed to load appointments.',
-            signal: controller.signal,
-          }
-        );
-
-        // Ignore aborted or outdated responses.
-        if (!data || controller.signal.aborted || abortControllerRef.current !== controller) {
-          return;
-        }
-
-        // Store records at their actual positions.
-        (data.appointments ?? []).forEach((apt, index) => {
-          cacheRef.current[batchStart + index] = apt;
-        });
-
-        setStats(data.stats ?? EMPTY_STATS);
-        setTotal(data.total ?? 0);
-
-        // Display only the currently requested page.
-        setAppointments(cacheRef.current.slice(startIndex, endIndex));
-      } catch (error) {
-        // Aborted requests are expected.
-        if (!controller.signal.aborted) {
-          throw error;
-        }
-      } finally {
-        // Only the latest request can update loading state.
-        if (abortControllerRef.current === controller) {
-          abortControllerRef.current = null;
-          setIsLoading(false);
-        }
-      }
-    }
-
-    void fetchAppointments();
-
-    // Abort the request when dependencies change or component unmounts.
-    return () => {
-      controller.abort();
-    };
-  }, [page, search, status, sortBy, sortOrder, pageSize]);
+  const {
+    items: appointments,
+    setItems: setAppointments,
+    total,
+    totalPages,
+    isLoading,
+    showCount,
+    pageSize,
+    setPageSize,
+    cacheRef,
+  } = useTableData<Appointment, AppointmentsListResponse>({
+    endpoint: '/api/appointments',
+    filterKeys: APPOINTMENT_FILTER_KEYS,
+    errorMessage: 'Failed to load appointments.',
+    extractItems: (data) => data.appointments ?? [],
+    extractTotal: (data) => data.total ?? 0,
+    onDataFetched: (data) => setStats(data.stats ?? EMPTY_STATS),
+  });
 
   const handleViewAppointment = useCallback((apt: Appointment) => {
     setSelectedAppointment(apt);
@@ -195,14 +75,11 @@ export function useAppointments() {
       );
       setStats((prev) => ({
         ...prev,
-        [apt.status]: Math.max(0, prev[apt.status] - 1),
+        [apt.status]: prev[apt.status] > 0 ? prev[apt.status] - 1 : 0,
         cancelled: prev.cancelled + 1,
       }));
     }
-  }, []);
-
-  const totalPages = Math.ceil(total / pageSize) || 1;
-  const showCount = (page - 1) * pageSize + appointments.length;
+  }, [cacheRef, setAppointments]);
 
   return {
     appointments,

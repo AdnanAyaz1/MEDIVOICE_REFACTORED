@@ -11,3 +11,20 @@ export interface AnimatedButtonProps extends ButtonHTMLAttributes<HTMLButtonElem
   size?: 'sm' | 'default' | 'lg';
 }
 
+export type VisiblePage = number | 'ellipsis';
+
+export interface PaginationProps {
+  totalPages?: number;
+  shownCount?: number;
+  totalCount?: number;
+  pageSize?: number;
+  onPageSizeChange?: (pageSize: number) => void;
+  className?: string;
+}
+
+export interface UsePaginationOptions {
+  totalPages?: number;
+  pageSize?: number;
+  onPageSizeChange?: (pageSize: number) => void;
+}
+

@@ -28,6 +28,8 @@ export * from './useTableSearch';
 export * from './useTableSort';
 export * from './useTableFilter';
 export * from './useTablePagination';
+export * from './usePagination';
+export * from './useTableData';
 
 // Landing Page Hooks
 export * from './useNavbar';
