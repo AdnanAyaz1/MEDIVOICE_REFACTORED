@@ -14,7 +14,7 @@ export const AUTH_TESTIMONIAL = {
 } as const;
 
 export const SOCIAL_AUTH_CALLBACKS = {
-  callbackURL: '/dashboard/settings',
+  callbackURL: '/dashboard',
   newUserCallbackURL: '/onboarding',
   defaultErrorCallbackURL: '/login',
 } as const;

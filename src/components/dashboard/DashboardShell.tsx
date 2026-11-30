@@ -11,7 +11,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="min-h-screen premium-bg">
+    <div className="min-h-screen bg-slate-50 bg-[radial-gradient(circle,rgba(13,148,136,0.04)_1px,transparent_1px)] bg-[length:24px_24px]">
       <Sidebar collapsed={collapsed}>
         {/* Logo */}
         <div className="flex items-center gap-3 px-5 h-16 border-b border-[rgba(13,148,136,0.06)]">

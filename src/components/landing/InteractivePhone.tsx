@@ -23,11 +23,7 @@ export function InteractivePhone() {
             className="flex justify-center"
           >
             <div className="relative w-[320px] max-w-full h-[640px]">
-              <motion.div
-                className="phone-mockup w-full h-[640px] relative z-10"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              >
+              <div className="phone-mockup w-full h-[640px] relative z-10 animate-float-slow">
                 <div className="absolute inset-0 flex flex-col p-6">
                   {/* Status bar */}
                   <div className="flex items-center justify-between mb-6">
@@ -55,11 +51,13 @@ export function InteractivePhone() {
                   {/* Waveform */}
                   <div className="flex items-end justify-center gap-1 h-12 mb-4">
                     {[...Array(16)].map((_, i) => (
-                      <motion.div
+                      <div
                         key={i}
-                        className="w-1 bg-secondary rounded-full"
-                        animate={{ height: ['6px', '24px', '6px'] }}
-                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.05, ease: 'easeInOut' }}
+                        className="w-1 h-6 bg-secondary rounded-full origin-bottom will-change-transform animate-waveform"
+                        style={{
+                          animationDuration: '1s',
+                          animationDelay: `${i * 0.05}s`,
+                        }}
                       />
                     ))}
                   </div>
@@ -106,11 +104,11 @@ export function InteractivePhone() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Scenario indicator */}
               <motion.div
-                className="absolute -right-4 top-1/4 glass-card rounded-xl px-4 py-3 shadow-lg"
+                className="absolute -right-4 top-1/4 bg-white/70 backdrop-blur-md border border-teal-600/10 rounded-xl px-4 py-3 shadow-lg"
                 initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
@@ -132,7 +130,7 @@ export function InteractivePhone() {
             transition={{ duration: 0.7, delay: 0.15, ease: EASE }}
           >
             <h2 className="text-3xl md:text-4xl font-extrabold text-on-surface mb-4 leading-tight">
-              See it in action. <span className="gradient-text">Pick a scenario.</span>
+              See it in action. <span className="bg-gradient-to-br from-[#0d9488] to-[#14b8a6] bg-clip-text text-transparent">Pick a scenario.</span>
             </h2>
             <p className="text-on-surface-variant mb-8 max-w-md">
               Click any scenario to watch how MediVoice handles real patient conversations &mdash; scheduling, refills, results, and more.

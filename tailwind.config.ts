@@ -103,13 +103,46 @@ const config: Config = {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
+        scroll: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+        'premium-shimmer': {
+          '0%': { backgroundPosition: '200% 0' },
+          '100%': { backgroundPosition: '-200% 0' },
+        },
+        'radar-pulse': {
+          '0%, 100%': { transform: 'scale(0.85)', opacity: '0.8' },
+          '50%': { transform: 'scale(1.15)', opacity: '0.15' },
+        },
+        waveform: {
+          '0%, 100%': { transform: 'scaleY(0.3)' },
+          '50%': { transform: 'scaleY(1)' },
+        },
+        'float-slow': {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-8px)' },
+        },
+        'orb-pulse': {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.06)' },
+        },
+        'gentle-tilt': {
+          '0%, 100%': { transform: 'rotate(0deg)' },
+          '33.33%': { transform: 'rotate(5deg)' },
+          '66.67%': { transform: 'rotate(-5deg)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'pulse-ring': 'pulse-ring 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        waveform: 'waveform 1.2s ease-in-out infinite',
+        'radar-pulse': 'radar-pulse 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite',
+        waveform: 'waveform 1.1s ease-in-out infinite',
         marquee: 'scroll 30s linear infinite',
+        'float-slow': 'float-slow 4.5s ease-in-out infinite',
+        'orb-pulse': 'orb-pulse 2.4s ease-in-out infinite',
+        'gentle-tilt': 'gentle-tilt 3s ease-in-out infinite',
       },
     },
   },

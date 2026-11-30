@@ -104,17 +104,15 @@ export function HowItWorksSection() {
           className="mt-16 text-center"
         >
           <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/5 border border-white/10 card-glow">
-            <motion.svg
-              className="w-4 h-4 text-secondary"
+            <svg
+              className="w-4 h-4 text-secondary animate-gentle-tilt"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={2}
-              animate={{ rotate: [0, 5, -5, 0] }}
-              transition={{ duration: 3, repeat: Infinity }}
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-            </motion.svg>
+            </svg>
             <span className="text-sm text-white/70">
               Implementation as Simple as a Phone Call
             </span>

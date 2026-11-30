@@ -103,33 +103,27 @@ export function VoiceDemoSection() {
             <div className="w-full max-w-md bg-gradient-to-br from-[#0f172a] via-[#0f172a] to-[#1e293b] rounded-3xl p-8 sm:p-10 flex flex-col items-center justify-center min-h-[440px] relative overflow-hidden border border-slate-800 shadow-[0_25px_70px_-15px_rgba(15,23,42,0.6)]">
               {/* Concentric Audio Radar Rings */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-72 h-72 rounded-full border border-teal-500/10 radar-pulse-ring" />
-                <div className="w-96 h-96 rounded-full border border-teal-500/5 radar-pulse-ring" style={{ animationDelay: '1s' }} />
+                <div className="w-72 h-72 rounded-full border border-teal-500/10 animate-radar-pulse" />
+                <div className="w-96 h-96 rounded-full border border-teal-500/5 animate-radar-pulse" style={{ animationDelay: '1s' }} />
               </div>
 
-              {/* Central Glowing Orb */}
+              {/* Central Orb */}
               <div className="relative mb-8">
-                <motion.div
-                  className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#0d9488] to-teal-400 flex items-center justify-center text-white shadow-[0_0_50px_rgba(13,148,136,0.6)]"
-                  animate={{ scale: [1, 1.08, 1] }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                >
+                <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#0d9488] to-teal-400 flex items-center justify-center text-white shadow-lg animate-orb-pulse">
                   <Mic className="w-10 h-10" />
-                </motion.div>
+                </div>
               </div>
 
               {/* Dynamic Sound Frequency Visualizer */}
               <div className="relative flex items-end justify-center gap-1.5 h-16 mb-6">
                 {[20, 45, 60, 30, 80, 50, 90, 65, 40, 75, 35, 55, 25].map((h, i) => (
-                  <motion.div
+                  <div
                     key={i}
-                    className="w-1.5 bg-gradient-to-t from-teal-500 to-teal-300 rounded-full"
-                    animate={{ height: [`${h * 0.25}px`, `${h}px`, `${h * 0.25}px`] }}
-                    transition={{
-                      duration: 1 + (i % 3) * 0.2,
-                      repeat: Infinity,
-                      delay: i * 0.08,
-                      ease: 'easeInOut',
+                    className="w-1.5 bg-gradient-to-t from-teal-500 to-teal-300 rounded-full origin-bottom will-change-transform animate-waveform"
+                    style={{
+                      height: `${Math.round(h * 0.7)}px`,
+                      animationDuration: `${1 + (i % 3) * 0.2}s`,
+                      animationDelay: `${i * 0.08}s`,
                     }}
                   />
                 ))}

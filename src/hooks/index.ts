@@ -29,6 +29,7 @@ export * from './useSearchBar';
 export * from './useUrlTableFilter';
 export * from './useTableHeadSort';
 export * from './useClickOutside';
+export * from './useModal';
 
 // Landing Page Hooks
 export * from './useNavbar';

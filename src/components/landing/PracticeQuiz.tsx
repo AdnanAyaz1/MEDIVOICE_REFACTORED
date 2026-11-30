@@ -115,7 +115,7 @@ export function PracticeQuiz() {
                   </motion.div>
 
                   <h3 className="text-2xl font-bold text-on-surface mb-2">
-                    We recommend: <span className="gradient-text">{recommended.plan}</span>
+                    We recommend: <span className="bg-gradient-to-br from-[#0d9488] to-[#14b8a6] bg-clip-text text-transparent">{recommended.plan}</span>
                   </h3>
                   <p className="text-on-surface-variant mb-6 max-w-md mx-auto">{recommended.description}</p>
 

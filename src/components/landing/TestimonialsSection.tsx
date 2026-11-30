@@ -80,7 +80,7 @@ export function TestimonialsSection() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-extrabold gradient-text">{t.stat}</div>
+                    <div className="text-3xl font-extrabold bg-gradient-to-br from-[#0d9488] to-[#14b8a6] bg-clip-text text-transparent">{t.stat}</div>
                     <div className="text-xs text-on-surface-variant">{t.statLabel}</div>
                   </div>
                 </div>

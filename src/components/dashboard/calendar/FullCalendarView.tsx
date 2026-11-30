@@ -32,6 +32,53 @@ export function FullCalendarView({
     const status = props?.status || 'scheduled';
     const style = STATUS_EVENT_STYLES[status] || STATUS_EVENT_STYLES.scheduled;
     const timeText = eventInfo.timeText;
+    const patientName = props?.patientName || eventInfo.event.title || 'Unknown Patient';
+    const isTimeGrid = eventInfo.view.type.startsWith('timeGrid');
+    const duration = Number(props?.duration ?? 30);
+
+    if (isTimeGrid) {
+      return (
+        <div
+          className="w-full h-full px-2 py-1 rounded-lg border text-left transition-all duration-150 hover:shadow-md cursor-pointer flex flex-col justify-center overflow-hidden"
+          style={{
+            backgroundColor: style.bg,
+            borderColor: style.border,
+            color: style.text,
+          }}
+        >
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className="w-2 h-2 rounded-full flex-shrink-0"
+                style={{ backgroundColor: style.border }}
+              />
+              <span className="font-semibold text-xs truncate">{patientName}</span>
+            </div>
+            {timeText && (
+              <span className="text-[10px] font-semibold opacity-90 flex-shrink-0 whitespace-nowrap">
+                {timeText}
+              </span>
+            )}
+          </div>
+          {(duration >= 45 || eventInfo.view.type === 'timeGridDay') && (
+            <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
+              <span
+                className="text-[9px] font-bold uppercase tracking-wider px-1 rounded flex-shrink-0"
+                style={{
+                  backgroundColor: style.border,
+                  color: '#ffffff',
+                }}
+              >
+                {style.label}
+              </span>
+              {props?.reason && (
+                <span className="text-[10px] opacity-80 truncate">{props.reason}</span>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
 
     return (
       <div
@@ -61,7 +108,7 @@ export function FullCalendarView({
         </div>
         <div className="font-semibold text-xs truncate flex items-center gap-1">
           <User className="w-3 h-3 flex-shrink-0 opacity-75" />
-          <span className="truncate">{props?.patientName || eventInfo.event.title}</span>
+          <span className="truncate">{patientName}</span>
         </div>
         {props?.reason && (
           <div className="text-[10px] opacity-80 truncate hidden sm:block">
@@ -93,8 +140,10 @@ export function FullCalendarView({
         weekends={true}
         height="auto"
         aspectRatio={1.6}
-        slotMinTime="07:00:00"
-        slotMaxTime="20:00:00"
+        slotMinTime="00:00:00"
+        slotMaxTime="24:00:00"
+        scrollTime="08:00:00"
+        nowIndicator={true}
         allDaySlot={false}
         buttonText={{
           today: 'Today',
@@ -212,17 +261,37 @@ export function FullCalendarView({
         .fullcalendar-medivoice .fc-event {
           background: transparent !important;
           border: none !important;
+          box-shadow: none !important;
           padding: 1px 2px;
+        }
+
+        .fullcalendar-medivoice .fc-event-main {
+          height: 100%;
+          padding: 0;
         }
 
         .fullcalendar-medivoice .fc-daygrid-event-harness {
           margin-bottom: 2px;
         }
 
+        .fullcalendar-medivoice .fc-timegrid-slot {
+          height: 2.25rem;
+        }
+
         .fullcalendar-medivoice .fc-timegrid-slot-label-cushion {
           font-size: 0.7rem;
           color: #64748b;
           font-weight: 500;
+        }
+
+        .fullcalendar-medivoice .fc-timegrid-now-indicator-line {
+          border-color: #0d9488;
+        }
+
+        .fullcalendar-medivoice .fc-timegrid-now-indicator-arrow {
+          border-color: #0d9488;
+          border-top-color: transparent;
+          border-bottom-color: transparent;
         }
       `}</style>
     </div>

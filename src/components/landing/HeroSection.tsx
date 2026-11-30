@@ -10,8 +10,7 @@ import { HeroSocialProof } from './HeroSocialProof';
 export function HeroSection() {
   return (
     <section className="relative min-h-[90vh] pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden bg-slate-50/50">
-      {/* Ambient Radial Lighting & Subtle Grid Background */}
-      <div className="absolute inset-0 hero-ambient-glow pointer-events-none" />
+      {/* Subtle Grid Background */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0d948808_1px,transparent_1px),linear-gradient(to_bottom,#0d948808_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
 
       <div className="max-w-container-max mx-auto px-4 md:px-10 relative z-10">

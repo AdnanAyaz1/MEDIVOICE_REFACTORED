@@ -89,7 +89,7 @@ export function SecuritySection() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.5 }}
-              className="absolute -bottom-4 left-4 md:left-8 glass-card-dark rounded-xl px-4 sm:px-5 py-2.5 sm:py-3 shadow-xl max-w-[calc(100%-2rem)]"
+              className="absolute -bottom-4 left-4 md:left-8 bg-slate-900/85 backdrop-blur-lg border border-white/[0.08] rounded-xl px-4 sm:px-5 py-2.5 sm:py-3 shadow-xl max-w-[calc(100%-2rem)]"
             >
               <div className="flex items-center gap-2">
                 <svg className="w-5 h-5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

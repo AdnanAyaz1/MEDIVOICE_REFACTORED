@@ -12,17 +12,10 @@ export function HeroPhoneMockup() {
       transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
       className="relative flex justify-center lg:justify-end"
     >
-      {/* Outer ambient glow behind phone */}
-      <div className="absolute -inset-4 bg-gradient-to-tr from-teal-500/20 via-teal-400/10 to-transparent rounded-[48px] blur-2xl pointer-events-none" />
-
       {/* Phone container with realistic hardware bezel */}
-      <motion.div
-        className="phone-mockup relative z-10 select-none shadow-[0_25px_80px_-15px_rgba(15,23,42,0.4),0_0_50px_-10px_rgba(13,148,136,0.25)]"
-        animate={{ y: [0, -8, 0] }}
-        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-      >
+      <div className="phone-mockup relative z-10 select-none will-change-transform animate-float-slow">
         {/* Optical glass specular reflection overlay */}
-        <div className="absolute inset-0 phone-glass-glare pointer-events-none z-20" />
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.12)_0%,rgba(255,255,255,0.02)_40%,transparent_60%)] pointer-events-none z-20" />
 
         {/* Phone screen content */}
         <div className="absolute inset-0 flex flex-col p-6 z-10">
@@ -45,13 +38,9 @@ export function HeroPhoneMockup() {
 
           {/* AI Voice Caller Header */}
           <div className="flex items-center gap-3 mb-5 p-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
-            <motion.div
-              className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0d9488] to-[#0f766e] flex items-center justify-center shadow-lg shadow-teal-900/30"
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-            >
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0d9488] to-[#0f766e] flex items-center justify-center shadow-lg shadow-teal-900/30 animate-orb-pulse">
               <Volume2 className="w-5 h-5 text-white" />
-            </motion.div>
+            </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-white truncate">MediVoice Reception</p>
@@ -64,17 +53,13 @@ export function HeroPhoneMockup() {
           {/* Animated Clinical Audio Waveform */}
           <div className="flex items-end justify-center gap-1 h-16 mb-5 px-4 py-2 rounded-2xl bg-black/40 border border-white/5">
             {[14, 28, 42, 22, 56, 32, 48, 64, 38, 50, 24, 60, 36, 48, 20, 52, 34, 18].map((baseHeight, i) => (
-              <motion.div
+              <div
                 key={i}
-                className="w-1 bg-gradient-to-t from-teal-500 to-teal-300 rounded-full"
-                animate={{
-                  height: [`${Math.max(6, baseHeight * 0.25)}px`, `${baseHeight}px`, `${Math.max(6, baseHeight * 0.3)}px`],
-                }}
-                transition={{
-                  duration: 1.1 + (i % 4) * 0.15,
-                  repeat: Infinity,
-                  delay: i * 0.05,
-                  ease: 'easeInOut',
+                className="w-1 bg-gradient-to-t from-teal-500 to-teal-300 rounded-full origin-bottom will-change-transform animate-waveform"
+                style={{
+                  height: `${baseHeight}px`,
+                  animationDuration: `${1.1 + (i % 4) * 0.15}s`,
+                  animationDelay: `${i * 0.05}s`,
                 }}
               />
             ))}
@@ -131,7 +116,7 @@ export function HeroPhoneMockup() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Floating 3D Depth Badges */}
       <motion.div
@@ -139,7 +124,7 @@ export function HeroPhoneMockup() {
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.6, delay: 0.85 }}
         whileHover={{ scale: 1.05, y: -2 }}
-        className="absolute -left-6 top-1/4 glass-card rounded-2xl px-4 py-3 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.12)] border border-teal-500/20 backdrop-blur-xl z-20 hidden md:flex items-center gap-3 bg-white/90"
+        className="absolute -left-6 top-1/4 rounded-2xl px-4 py-3 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.12)] border border-teal-500/20 backdrop-blur-xl z-20 hidden md:flex items-center gap-3 bg-white/90"
       >
         <div className="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200/60 flex items-center justify-center text-[#0d9488]">
           <Shield className="w-4 h-4" />
@@ -155,7 +140,7 @@ export function HeroPhoneMockup() {
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.6, delay: 1.05 }}
         whileHover={{ scale: 1.05, y: -2 }}
-        className="absolute -right-6 bottom-1/4 glass-card rounded-2xl px-4 py-3 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.12)] border border-teal-500/20 backdrop-blur-xl z-20 hidden md:flex items-center gap-3 bg-white/90"
+        className="absolute -right-6 bottom-1/4 rounded-2xl px-4 py-3 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.12)] border border-teal-500/20 backdrop-blur-xl z-20 hidden md:flex items-center gap-3 bg-white/90"
       >
         <div className="w-8 h-8 rounded-xl bg-teal-50 border border-teal-200/60 flex items-center justify-center text-[#0d9488]">
           <Zap className="w-4 h-4" />

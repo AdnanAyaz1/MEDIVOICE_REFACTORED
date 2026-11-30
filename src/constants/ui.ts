@@ -2,6 +2,14 @@ import { Moon, Settings, User } from 'lucide-react';
 
 export const DROPDOWN_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+export const MODAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export const MODAL_SIZE_MAP = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+} as const;
+
 export const TOP_NAV_NOTIFICATIONS = [
   {
     title: 'New call completed',

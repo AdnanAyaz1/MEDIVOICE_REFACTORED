@@ -22,7 +22,7 @@ export function LiveCounter() {
           </div>
 
           <div className="flex items-center justify-center gap-3 mb-4">
-            <span className="text-5xl md:text-7xl font-extrabold gradient-text font-mono">
+            <span className="text-5xl md:text-7xl font-extrabold bg-gradient-to-br from-[#0d9488] to-[#14b8a6] bg-clip-text text-transparent font-mono">
               <AnimatedCount target={TARGET_COUNT} isInView={isInView} />
             </span>
           </div>

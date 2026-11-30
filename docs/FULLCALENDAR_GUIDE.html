@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FullCalendar Engineering Handbook — MediVoice</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      color: #0f172a;
+      line-height: 1.55;
+      font-size: 9.5pt;
+      margin: 0;
+      padding: 0;
+    }
+    .doc-header {
+      border-bottom: 2px solid #0d9488;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .doc-badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-size: 8pt;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 20pt; font-weight: 800; margin: 0 0 8px 0; color: #0f172a; }
+    h2 {
+      font-size: 12.5pt; font-weight: 800; color: #ffffff; background: #0f766e;
+      padding: 6px 12px; border-radius: 6px; margin: 20px 0 10px 0;
+      page-break-after: avoid; break-after: avoid;
+    }
+    h3 { font-size: 10.8pt; font-weight: 700; color: #0f766e; margin: 14px 0 6px 0; page-break-after: avoid; break-after: avoid; }
+    h4 { font-size: 9.8pt; font-weight: 700; color: #334155; margin: 10px 0 4px 0; page-break-after: avoid; break-after: avoid; }
+    p { font-size: 9.5pt; color: #334155; margin: 0 0 8px 0; }
+    ul, ol { margin: 4px 0 10px 0; padding-left: 20px; color: #334155; font-size: 9.4pt; }
+    li { margin-bottom: 3px; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 16px 0; }
+    a { color: #0d9488; text-decoration: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.4pt; background: #f1f5f9; color: #0f766e; padding: 1px 4px; border-radius: 4px;
+    }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8pt; line-height: 1.42; margin: 8px 0 12px 0;
+      white-space: pre-wrap; word-break: break-word; break-inside: avoid;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 8.8pt; break-inside: avoid; }
+    th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 6px 8px; border: 1px solid #cbd5e1; }
+    td { padding: 6px 8px; border: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <div class="doc-badge">MediVoice Engineering Guide</div>
+  </div>
+  <h1 id="fullcalendar-engineering-handbook-medivoice-integration-reference">FullCalendar Engineering Handbook — MediVoice Integration Reference</h1>
+<ul><li><strong>Application:</strong> MediVoice (<code>medivoice</code> v0.1.0)</li><li><strong>Framework:</strong> Next.js <code>^15.5.20</code> (App Router) &amp; React <code>^19.0.0</code></li><li><strong>Database / ORM:</strong> PostgreSQL with Prisma <code>6.4.1</code></li><li><strong>Validation:</strong> Zod <code>^4.4.3</code></li><li><strong>Calendar Packages:</strong></li></ul>
+<p>  - <code>@fullcalendar/core</code> (<code>^6.1.22</code>)   - <code>@fullcalendar/react</code> (<code>^6.1.22</code>)   - <code>@fullcalendar/daygrid</code> (<code>^6.1.22</code>)   - <code>@fullcalendar/timegrid</code> (<code>^6.1.22</code>)   - <code>@fullcalendar/interaction</code> (<code>^6.1.22</code>)</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol><li><a href="#1-introduction--understanding-fullcalendar">Introduction — Understanding FullCalendar</a></li><li><a href="#2-core-capabilities-and-available-methods">Core Capabilities and Available Methods</a></li><li><a href="#3-installation-and-environment-setup">Installation and Environment Setup</a></li><li><a href="#4-basic-package-configuration">Basic Package Configuration</a></li><li><a href="#5-first-working-implementation--runtime-data-flow">First Working Implementation &amp; Runtime Data Flow</a></li><li><a href="#6-database-and-data-management">Database and Data Management</a></li><li><a href="#7-advanced-workflows">Advanced Workflows</a></li><li><a href="#8-common-errors-and-troubleshooting">Common Errors and Troubleshooting</a></li><li><a href="#9-security-and-production-considerations">Security and Production Considerations</a></li><li><a href="#10-implementation-checklist">Implementation Checklist</a></li><li><a href="#11-code-centred-repository-implementation-reference-actual-source-code">CODE-CENTRED REPOSITORY IMPLEMENTATION REFERENCE (ACTUAL SOURCE CODE)</a></li><li><a href="#12-official-documentation-references">Official Documentation References</a></li></ol>
+<hr />
+<h2 id="1-introduction-understanding-fullcalendar">1. Introduction — Understanding FullCalendar</h2>
+<h3 id="what-fullcalendar-is">What FullCalendar Is</h3>
+<p>FullCalendar is a modular, plugin-driven JavaScript scheduling and calendar UI library. Its React adapter (<code>@fullcalendar/react</code>) wraps <code>@fullcalendar/core</code> so React components can declaratively pass <code>plugins</code>, <code>events</code>, view configuration, and event callbacks while still allowing imperative access to the underlying <code>CalendarApi</code> via a React <code>ref</code>.</p>
+<h3 id="what-problem-it-solves">What Problem It Solves</h3>
+<p>Building a production clinic schedule requires:</p>
+<ul><li>Accurate month, week, and day grid math (leap years, week boundaries, overflow <code>+more</code> popovers).</li><li>Time-slot vertical grids (<code>slotMinTime</code> to <code>slotMaxTime</code>) with proportional event heights based on appointment duration.</li><li>Interactive event click handling, date selection, and responsive toolbar navigation (<code>prev</code>, <code>today</code>, <code>next</code>).</li></ul>
+<h3 id="division-of-responsibilities">Division of Responsibilities</h3>
+<table><thead><tr><th>Responsibility</th><th>Handled By</th></tr></thead><tbody>
+<tr><td>Grid layout, date math, view switching (<code>dayGridMonth</code>, <code>timeGridWeek</code>, <code>timeGridDay</code>), <code>+more</code> day-cell overflow, slot rendering</td><td>*<em>FullCalendar (<code>@fullcalendar/</em></code>)**</td></tr>
+<tr><td>Authentication, clinic tenant isolation (<code>clinicId</code>), appointment querying, URL <code>?status=</code> filtering, status color tokens, event click modal (<code>AppointmentDetailsModal</code>)</td><td><strong>MediVoice Application</strong></td></tr>
+</tbody></table>
+<hr />
+<h2 id="2-core-capabilities-and-available-methods">2. Core Capabilities and Available Methods</h2>
+<h3 id="21-view-plugins-daygridplugin-timegridplugin">2.1 View Plugins (<code>dayGridPlugin</code>, <code>timeGridPlugin</code>)</h3>
+<h4 id="what">What</h4>
+<p>Provides the three calendar views configured in <code>FullCalendarView</code>:</p>
+<ul><li><code>dayGridMonth</code> — Month matrix showing up to <code>dayMaxEvents={3}</code> per cell.</li><li><code>timeGridWeek</code> — 7-day hourly/slot schedule from <code>00:00:00</code> to <code>24:00:00</code> (scrolling to <code>08:00:00</code>).</li><li><code>timeGridDay</code> — Single-day hourly/slot schedule.</li></ul>
+<h4 id="why">Why</h4>
+<p>Clinic admins need both a high-level monthly booking overview and an intraday time-slot view to spot gaps or overlaps.</p>
+<h4 id="how">How</h4>
+<p>Plugins are imported and passed to the <code>plugins</code> array prop on <code>&lt;FullCalendar /&gt;</code>, and exposed in <code>headerToolbar.right</code>.</p>
+<h4 id="example">Example</h4>
+<pre><code class="lang-tsx">&lt;FullCalendar
+  plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+  initialView="dayGridMonth"
+  headerToolbar={{
+    left: 'prev,today,next',
+    center: 'title',
+    right: 'dayGridMonth,timeGridWeek,timeGridDay',
+  }}
+/&gt;</code></pre>
+<h4 id="expected-behavior">Expected Behavior</h4>
+<p>FullCalendar mounts the <code>dayGridMonth</code> view by default and switches views client-side without page reloads when the toolbar buttons are clicked.</p>
+<hr />
+<h3 id="22-custom-event-rendering-eventcontent">2.2 Custom Event Rendering (<code>eventContent</code>)</h3>
+<h4 id="what">What</h4>
+<p>Replaces FullCalendar's default event pill with custom React JSX per event.</p>
+<h4 id="why">Why</h4>
+<p>MediVoice appointments carry domain metadata (<code>status</code>, <code>patientName</code>, <code>reason</code>, <code>timeText</code>) that must render with MediVoice's status badges and typography.</p>
+<h4 id="how">How</h4>
+<p><code>eventContent</code> receives an <code>EventContentArg</code> object containing <code>eventInfo.event.extendedProps</code> and <code>eventInfo.timeText</code> and returns JSX.</p>
+<h4 id="example">Example</h4>
+<pre><code class="lang-tsx">const renderEventContent = useCallback((eventInfo: EventContentArg) =&gt; {
+  const props = eventInfo.event.extendedProps;
+  const status = props?.status || 'scheduled';
+  const style = STATUS_EVENT_STYLES[status] || STATUS_EVENT_STYLES.scheduled;
+
+  return (
+    &lt;div style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}&gt;
+      &lt;span&gt;{style.label}&lt;/span&gt;
+      &lt;span&gt;{props?.patientName || eventInfo.event.title}&lt;/span&gt;
+    &lt;/div&gt;
+  );
+}, []);</code></pre>
+<hr />
+<h3 id="23-event-interaction-eventclick-interactionplugin">2.3 Event Interaction (<code>eventClick</code> &amp; <code>interactionPlugin</code>)</h3>
+<h4 id="what">What</h4>
+<p>Captures clicks on rendered appointment events and opens <code>AppointmentDetailsModal</code>.</p>
+<h4 id="why">Why</h4>
+<p>Users need to inspect full patient phone numbers, appointment notes, and status from the calendar without leaving <code>/dashboard/calendar</code>.</p>
+<h4 id="how">How</h4>
+<p><code>interactionPlugin</code> enables pointer/selection interactions (<code>selectable={true}</code>), and <code>eventClick</code> receives <code>EventClickArg</code> where <code>arg.event.extendedProps?.appointment</code> holds the original <code>Appointment</code> record.</p>
+<hr />
+<h3 id="24-imperative-calendarapi-calendarref">2.4 Imperative <code>CalendarApi</code> (<code>calendarRef</code>)</h3>
+<h4 id="what">What</h4>
+<p><code>useRef&lt;FullCalendar | null&gt;(null)</code> exposes <code>calendarRef.current?.getApi()</code> for programmatic navigation (<code>prev()</code>, <code>next()</code>, <code>today()</code>, <code>changeView()</code>, <code>gotoDate()</code>).</p>
+<h4 id="practical-application">Practical Application</h4>
+<p>Currently <code>FullCalendarView</code> attaches <code>ref={calendarRef}</code> and delegates navigation to FullCalendar's built-in <code>headerToolbar</code>. The ref is ready if external jump-to-date controls are added later.</p>
+<hr />
+<h2 id="3-installation-and-environment-setup">3. Installation and Environment Setup</h2>
+<p>All required FullCalendar packages are already declared in <code>package.json</code>:</p>
+<pre><code class="lang-bash">npm install @fullcalendar/core @fullcalendar/react @fullcalendar/daygrid @fullcalendar/timegrid @fullcalendar/interaction</code></pre>
+<table><thead><tr><th>Package</th><th>Installed Range</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>@fullcalendar/core</code></td><td><code>^6.1.22</code></td><td>Core engine, TypeScript types (<code>EventClickArg</code>, <code>EventContentArg</code>)</td></tr>
+<tr><td><code>@fullcalendar/react</code></td><td><code>^6.1.22</code></td><td>React 19 wrapper (<code>&lt;FullCalendar /&gt;</code>)</td></tr>
+<tr><td><code>@fullcalendar/daygrid</code></td><td><code>^6.1.22</code></td><td>Month grid (<code>dayGridMonth</code>)</td></tr>
+<tr><td><code>@fullcalendar/timegrid</code></td><td><code>^6.1.22</code></td><td>Week/day time-slot grids (<code>timeGridWeek</code>, <code>timeGridDay</code>)</td></tr>
+<tr><td><code>@fullcalendar/interaction</code></td><td><code>^6.1.22</code></td><td>Click, drag, and date-selection support</td></tr>
+</tbody></table>
+<p><strong>Environment Variables:</strong> FullCalendar itself requires <strong>no</strong> environment variables. Backend appointment loading depends on the application's database and auth configuration (<code>DATABASE_URL</code>, Better Auth session config).</p>
+<hr />
+<h2 id="4-basic-package-configuration">4. Basic Package Configuration</h2>
+<p>MediVoice configures FullCalendar in <code>src/components/dashboard/calendar/FullCalendarView.tsx</code>:</p>
+<ul><li><strong>Client-only boundary (<code>'use client'</code>)</strong>: Required because FullCalendar manipulates DOM measurements and browser events.</li><li><strong>Timezone (<code>timeZone="UTC"</code>)</strong>: Ensures ISO timestamps returned from Prisma/PostgreSQL render consistently in UTC without browser-local offset drift.</li><li><strong>Time-grid bounds (<code>slotMinTime="00:00:00"</code>, <code>slotMaxTime="24:00:00"</code>, <code>scrollTime="08:00:00"</code>, <code>nowIndicator={true}</code>, <code>allDaySlot={false}</code>)</strong>: Displays the full 24-hour day so no UTC appointments are clipped, scrolls to 8 AM by default, highlights the current time, and hides the all-day row.</li><li><strong>Read-only scheduling (<code>editable={false}</code>, <code>dayMaxEvents={3}</code>)</strong>: Prevents accidental drag-and-drop rescheduling until a reschedule API mutation is wired.</li><li><strong>Scoped CSS (<code>&lt;style jsx global&gt;</code> inside <code>.fullcalendar-medivoice</code>)</strong>: Overrides FullCalendar CSS variables (<code>--fc-border-color</code>, <code>--fc-today-bg-color</code>) and <code>.fc-*</code> classes to match MediVoice's <code>#0d9488</code> teal palette.</li></ul>
+<hr />
+<h2 id="5-first-working-implementation-runtime-data-flow">5. First Working Implementation &amp; Runtime Data Flow</h2>
+<pre><code class="lang-">User visits /dashboard/calendar (or selects Status in &lt;TableFilter&gt;)
+  │
+  ▼
+URL updates (?status=confirmed)
+  │
+  ▼
+CalendarPage (src/app/dashboard/calendar/page.tsx)
+  │ calls useCalendarView()
+  ▼
+useCalendarView (src/hooks/useCalendarView.ts)
+  │ buildTableQueryString({ skip: 0, take: 200, filters: { status } })
+  │ api.get&lt;AppointmentsListResponse&gt;('/api/appointments?...')
+  ▼
+GET /api/appointments (src/app/api/appointments/route.ts)
+  │ 1. getClinicAdmin() → authenticates session &amp; resolves clinic.id
+  │ 2. appointmentsQuerySchema.parse(...) → validates query params
+  │ 3. listClinicAppointments({ clinicId, ...query }) → Prisma query
+  ▼
+PostgreSQL (Appointment table)
+  │ returns { appointments, total, stats }
+  ▼
+useCalendarView (useMemo)
+  │ maps Appointment[] → CalendarEventProps[]
+  │ computes end = start + (duration || 30) * 60_000
+  ▼
+FullCalendarView (src/components/dashboard/calendar/FullCalendarView.tsx)
+  │ renders &lt;FullCalendar /&gt; with custom renderEventContent
+  │ on eventClick → onSelectAppointment(apt)
+  ▼
+AppointmentDetailsModal
+  └─ displays selected appointment details</code></pre>
+<hr />
+<h2 id="6-database-and-data-management">6. Database and Data Management</h2>
+<p>Appointments are stored in PostgreSQL via Prisma (<code>prisma/schema.prisma</code>):</p>
+<pre><code class="lang-prisma">model Appointment {
+  id           String            @id @default(cuid())
+  patientName  String
+  patientPhone String
+  date         DateTime
+  duration     Int               @default(30)
+  status       AppointmentStatus @default(scheduled)
+  reason       String?
+  notes        String?
+
+  patientId String?
+  patient   Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}</code></pre>
+<h3 id="how-medivoice-maps-appointment-to-fullcalendar-events">How MediVoice Maps <code>Appointment</code> to FullCalendar Events</h3>
+<ul><li><strong>Database <code>date</code> (<code>DateTime</code>)</strong> → FullCalendar <code>start</code> (ISO string).</li><li><strong>Database <code>duration</code> (<code>Int</code>, minutes, default <code>30</code>)</strong> → FullCalendar <code>end</code> (<code>new Date(startMs + (apt.duration || 30) * 60_000).toISOString()</code>).</li><li><strong>Database <code>status</code> (<code>AppointmentStatus</code>)</strong> → Drives <code>STATUS_EVENT_STYLES[apt.status]</code> colors (<code>bg</code>, <code>border</code>, <code>text</code>, <code>label</code>).</li><li><strong>Full <code>Appointment</code> object</strong> → Stored in <code>extendedProps.appointment</code> so <code>eventClick</code> can open <code>AppointmentDetailsModal</code> without an extra API fetch.</li></ul>
+<hr />
+<h2 id="7-advanced-workflows">7. Advanced Workflows</h2>
+<ol><li><strong>URL-Driven Status Filtering</strong>: <code>CalendarPage</code> renders <code>&lt;TableFilter label="Status" paramKey="status" options={APPOINTMENT_COLUMN_FILTERS[0].options} align="right" /&gt;</code> in <code>PageHeader</code>. Changing the filter updates <code>?status=...</code> in the URL, which triggers <code>useCalendarView</code>'s <code>useEffect</code> to re-fetch <code>/api/appointments</code> with a <code>requestIdRef</code> stale-response guard.</li><li><strong>Custom Event Cards</strong>: <code>renderEventContent</code> renders status pill, formatted <code>timeText</code>, <code>patientName</code>, and truncated <code>reason</code> (hidden on <code>xs</code> screens via <code>hidden sm:block</code>).</li><li><strong>Modal Inspection</strong>: Clicking any event extracts <code>arg.event.extendedProps?.appointment</code> and sets <code>selectedAppointment</code> in <code>useCalendarView</code>, opening <code>AppointmentDetailsModal</code>.</li></ol>
+<hr />
+<h2 id="8-common-errors-and-troubleshooting">8. Common Errors and Troubleshooting</h2>
+<table><thead><tr><th>Symptom</th><th>Cause</th><th>Resolution</th></tr></thead><tbody>
+<tr><td><code>window is not defined</code> during Next.js build/SSR</td><td>Missing <code>'use client'</code> directive on a component importing <code>@fullcalendar/react</code></td><td>Keep <code>'use client'</code> at line 1 of <code>FullCalendarView.tsx</code> and <code>page.tsx</code>.</td></tr>
+<tr><td>Appointments appear shifted by several hours</td><td><code>timeZone="UTC"</code> displays UTC timestamps while user expects local clinic time</td><td>Either store/convert to clinic timezone or configure <code>timeZone="local"</code> / clinic IANA timezone.</td></tr>
+<tr><td>Missing older/future appointments when clinic has &gt;200 bookings</td><td><code>useCalendarView</code> fetches a fixed <code>take: 200</code> window</td><td>Implement FullCalendar's <code>datesSet</code> callback to fetch by visible <code>[start, end]</code> date range.</td></tr>
+<tr><td>FullCalendar default blue styles override MediVoice teal theme</td><td>CSS specificity or missing <code>.fullcalendar-medivoice</code> wrapper</td><td>Ensure <code>.fullcalendar-medivoice</code> wraps <code>&lt;FullCalendar /&gt;</code> and <code>.fc-*</code> overrides remain loaded.</td></tr>
+</tbody></table>
+<hr />
+<h2 id="9-security-and-production-considerations">9. Security and Production Considerations</h2>
+<ul><li><strong>Tenant Isolation</strong>: <code>/api/appointments</code> calls <code>getClinicAdmin()</code> first and scopes <code>listClinicAppointments</code> strictly by <code>clinic.id</code>.</li><li><strong>Input Validation</strong>: All query parameters (<code>skip</code>, <code>take</code>, <code>search</code>, <code>status</code>, <code>sortBy</code>, <code>sortOrder</code>) are validated by <code>appointmentsQuerySchema</code> (Zod) before hitting Prisma.</li><li><strong>XSS Prevention</strong>: <code>renderEventContent</code> renders <code>patientName</code> and <code>reason</code> through React JSX text nodes (never <code>dangerouslySetInnerHTML</code>).</li><li><strong>Mutation Safety</strong>: <code>editable={false}</code> prevents unintended client-side drag/resize mutations without backend authorization.</li></ul>
+<hr />
+<h2 id="10-implementation-checklist">10. Implementation Checklist</h2>
+<ul><li>[x] Install <code>@fullcalendar/core</code>, <code>@fullcalendar/react</code>, <code>@fullcalendar/daygrid</code>, <code>@fullcalendar/timegrid</code>, <code>@fullcalendar/interaction</code>.</li><li>[x] Mark calendar view and page as <code>'use client'</code>.</li><li>[x] Fetch clinic-scoped appointments via <code>@/lib/api-client</code> (<code>api.get</code>) in <code>useCalendarView</code>.</li><li>[x] Map <code>Appointment</code> records to <code>CalendarEventProps</code> with <code>start</code>, <code>end</code>, and <code>extendedProps</code>.</li><li>[x] Render custom <code>eventContent</code> and wire <code>eventClick</code> to <code>AppointmentDetailsModal</code>.</li><li>[x] Filter appointments via URL <code>?status=</code> param using <code>&lt;TableFilter&gt;</code>.</li><li>[ ] Replace <code>SettingsSkeleton</code> in <code>CalendarPage</code> with <code>CalendarSkeleton</code> and extract <code>CalendarView</code> out of <code>src/app/dashboard/calendar/page.tsx</code> (see Section 11 improvements).</li><li>[ ] Add <code>datesSet</code> range-based fetching and <code>AbortController</code> cancellation in <code>useCalendarView</code>.</li></ul>
+<hr />
+<h2 id="11-code-centred-repository-implementation-reference-actual-source-code">11. CODE-CENTRED REPOSITORY IMPLEMENTATION REFERENCE (ACTUAL SOURCE CODE)</h2>
+<h3 id="file-1-srcappdashboardcalendarpagetsx">File 1: <code>src/app/dashboard/calendar/page.tsx</code></h3>
+<h4 id="concept-and-purpose">Concept and Purpose</h4>
+<p>Next.js App Router entrypoint for <code>/dashboard/calendar</code>. Connects <code>useCalendarView</code>, <code>PageHeader</code> with <code>TableFilter</code>, loading state, <code>FullCalendarView</code>, and <code>AppointmentDetailsModal</code>.</p>
+<h4 id="package-side-expectations">Package-Side Expectations</h4>
+<p>None directly—delegates FullCalendar rendering to <code>FullCalendarView</code>.</p>
+<h4 id="your-implementation-verbatim">Your Implementation (Verbatim)</h4>
+<pre><code class="lang-tsx">'use client';
+
+import { motion } from 'framer-motion';
+import { PageHeader } from '@/components/dashboard/PageHeader';
+import { AppointmentDetailsModal } from '@/components/dashboard/appointments';
+import { FullCalendarView } from '@/components/dashboard/calendar';
+import { SettingsSkeleton } from '@/components/skeletons';
+import { TableFilter } from '@/components/ui/filter';
+import { APPOINTMENT_COLUMN_FILTERS, APPOINTMENT_PAGE_VARIANTS } from '@/constants';
+import { useCalendarView } from '@/hooks';
+
+export default function CalendarPage() {
+  const {
+    events,
+    isLoading,
+    selectedAppointment,
+    handleSelectAppointment,
+    closeAppointmentModal,
+  } = useCalendarView();
+
+  return (
+    &lt;motion.div
+      className="space-y-6"
+      variants={APPOINTMENT_PAGE_VARIANTS}
+      initial="hidden"
+      animate="visible"
+    &gt;
+      &lt;PageHeader
+        title="Calendar"
+        description="View and manage clinic appointments across month, week, and day views."
+        actions={
+          &lt;TableFilter
+            label="Status"
+            paramKey="status"
+            options={APPOINTMENT_COLUMN_FILTERS[0].options}
+            align="right"
+          /&gt;
+        }
+      /&gt;
+
+      {isLoading ? (
+        &lt;SettingsSkeleton /&gt;
+      ) : (
+        &lt;FullCalendarView
+          events={events}
+          onSelectAppointment={handleSelectAppointment}
+        /&gt;
+      )}
+
+      &lt;AppointmentDetailsModal
+        appointment={selectedAppointment}
+        open={Boolean(selectedAppointment)}
+        onClose={closeAppointmentModal}
+      /&gt;
+    &lt;/motion.div&gt;
+  );
+}</code></pre>
+<h4 id="potential-improvements">Potential Improvements</h4>
+<ol><li><strong>Wrong Skeleton Component</strong>:</li></ol>
+<p>   - <strong>Current implementation:</strong> Renders <code>&lt;SettingsSkeleton /&gt;</code> while <code>isLoading</code> is <code>true</code>, even though <code>CalendarSkeleton</code> already exists in <code>src/components/skeletons/CalendarSkeleton.tsx</code>.    - <strong>Why it matters:</strong> Users see a settings form skeleton before the calendar grid appears.    - <strong>Recommended implementation:</strong> Replace <code>&lt;SettingsSkeleton /&gt;</code> with <code>&lt;CalendarSkeleton /&gt;</code>.</p>
+<ol><li><strong>Route Isolation</strong>:</li></ol>
+<p>   - <strong>Current implementation:</strong> <code>CalendarPage</code> calls <code>useCalendarView()</code> directly inside <code>src/app/dashboard/calendar/page.tsx</code>.    - <strong>Why it matters:</strong> Violates MediVoice's Strict Route Isolation rule (all hooks and view composition belong in <code>src/components/dashboard/calendar/CalendarView.tsx</code>).</p>
+<hr />
+<h3 id="file-2-srccomponentsdashboardcalendarfullcalendarviewtsx">File 2: <code>src/components/dashboard/calendar/FullCalendarView.tsx</code></h3>
+<h4 id="concept-and-purpose">Concept and Purpose</h4>
+<p>Pure presentation wrapper around <code>@fullcalendar/react</code> that configures plugins, toolbar, time-slot bounds, custom event rendering, and MediVoice's scoped <code>.fc-*</code> theme styles.</p>
+<h4 id="package-side-expectations">Package-Side Expectations</h4>
+<ul><li>Expects <code>events</code> conforming to FullCalendar's <code>EventInput[]</code> (<code>id</code>, <code>title</code>, <code>start</code>, <code>end</code>, <code>extendedProps</code>).</li><li>Expects <code>plugins</code> array (<code>dayGridPlugin</code>, <code>timeGridPlugin</code>, <code>interactionPlugin</code>).</li></ul>
+<h4 id="your-implementation-verbatim">Your Implementation (Verbatim)</h4>
+<pre><code class="lang-tsx">'use client';
+
+import { useRef, useCallback } from 'react';
+import FullCalendar from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import interactionPlugin from '@fullcalendar/interaction';
+import type { EventClickArg, EventContentArg } from '@fullcalendar/core';
+import { Clock, User } from 'lucide-react';
+import { STATUS_EVENT_STYLES } from '@/constants';
+import type { Appointment, FullCalendarViewProps } from '@/types';
+
+export function FullCalendarView({
+  events,
+  onSelectAppointment,
+  initialView = 'dayGridMonth',
+}: FullCalendarViewProps) {
+  const calendarRef = useRef&lt;FullCalendar | null&gt;(null);
+
+  const handleEventClick = useCallback(
+    (arg: EventClickArg) =&gt; {
+      const apt = arg.event.extendedProps?.appointment as Appointment | undefined;
+      if (apt) {
+        onSelectAppointment(apt);
+      }
+    },
+    [onSelectAppointment]
+  );
+
+  const renderEventContent = useCallback((eventInfo: EventContentArg) =&gt; {
+    const props = eventInfo.event.extendedProps;
+    const status = props?.status || 'scheduled';
+    const style = STATUS_EVENT_STYLES[status] || STATUS_EVENT_STYLES.scheduled;
+    const timeText = eventInfo.timeText;
+
+    return (
+      &lt;div
+        className="w-full h-full p-1 sm:p-1.5 rounded-lg border text-left transition-all duration-150 hover:shadow-md cursor-pointer flex flex-col justify-between overflow-hidden"
+        style={{
+          backgroundColor: style.bg,
+          borderColor: style.border,
+          color: style.text,
+        }}
+      &gt;
+        &lt;div className="flex items-center justify-between gap-1 mb-0.5"&gt;
+          &lt;span
+            className="text-[9px] font-bold uppercase tracking-wider px-1 py-0.2 rounded"
+            style={{
+              backgroundColor: style.border,
+              color: '#ffffff',
+            }}
+          &gt;
+            {style.label}
+          &lt;/span&gt;
+          {timeText &amp;&amp; (
+            &lt;span className="text-[10px] font-semibold opacity-90 flex items-center gap-0.5"&gt;
+              &lt;Clock className="w-2.5 h-2.5 inline" /&gt;
+              {timeText}
+            &lt;/span&gt;
+          )}
+        &lt;/div&gt;
+        &lt;div className="font-semibold text-xs truncate flex items-center gap-1"&gt;
+          &lt;User className="w-3 h-3 flex-shrink-0 opacity-75" /&gt;
+          &lt;span className="truncate"&gt;{props?.patientName || eventInfo.event.title}&lt;/span&gt;
+        &lt;/div&gt;
+        {props?.reason &amp;&amp; (
+          &lt;div className="text-[10px] opacity-80 truncate hidden sm:block"&gt;
+            {props.reason}
+          &lt;/div&gt;
+        )}
+      &lt;/div&gt;
+    );
+  }, []);
+
+  return (
+    &lt;div className="rounded-2xl bg-white/95 backdrop-blur-xl border border-[rgba(13,148,136,0.12)] shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-4 sm:p-6 overflow-hidden fullcalendar-medivoice"&gt;
+      &lt;FullCalendar
+        ref={calendarRef}
+        plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+        timeZone="UTC"
+        initialView={initialView}
+        headerToolbar={{
+          left: 'prev,today,next',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek,timeGridDay',
+        }}
+        events={events}
+        eventClick={handleEventClick}
+        eventContent={renderEventContent}
+        editable={false}
+        selectable={true}
+        dayMaxEvents={3}
+        weekends={true}
+        height="auto"
+        aspectRatio={1.6}
+        slotMinTime="00:00:00"
+        slotMaxTime="24:00:00"
+        scrollTime="08:00:00"
+        nowIndicator={true}
+        allDaySlot={false}
+        buttonText={{
+          today: 'Today',
+          month: 'Month',
+          week: 'Week',
+          day: 'Day',
+        }}
+      /&gt;
+
+      &lt;style jsx global&gt;{`
+        .fullcalendar-medivoice .fc {
+          --fc-border-color: rgba(13, 148, 136, 0.08);
+          --fc-page-bg-color: transparent;
+          --fc-today-bg-color: rgba(13, 148, 136, 0.04);
+          font-family: inherit;
+        }
+        /* ... (lines 115–227: toolbar, buttons, column headers, day cells, event &amp; timegrid styles) */
+      `}&lt;/style&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+<p><em>(Note: Lines 115–227 contain the remaining <code>.fullcalendar-medivoice</code> CSS rules for toolbar, buttons, headers, day cells, and timegrid slots.)</em></p>
+<h4 id="how-it-works">How It Works</h4>
+<ul><li><code>handleEventClick</code> reads <code>arg.event.extendedProps?.appointment</code> and forwards it to <code>onSelectAppointment</code>.</li><li><code>renderEventContent</code> looks up <code>STATUS_EVENT_STYLES[status]</code> and renders a compact card with status badge, <code>timeText</code>, <code>patientName</code>, and optional <code>reason</code>.</li></ul>
+<hr />
+<h3 id="file-3-srchooksusecalendarviewts">File 3: <code>src/hooks/useCalendarView.ts</code></h3>
+<h4 id="concept-and-purpose">Concept and Purpose</h4>
+<p>Custom hook managing calendar data fetching, URL <code>?status=</code> filtering, <code>Appointment</code> → <code>CalendarEventProps</code> transformation, and selected appointment modal state.</p>
+<h4 id="your-implementation-verbatim">Your Implementation (Verbatim)</h4>
+<pre><code class="lang-ts">'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { STATUS_EVENT_STYLES } from '@/constants';
+import { api } from '@/lib/api-client';
+import { buildTableQueryString } from '@/lib/table-query';
+import type {
+  Appointment,
+  AppointmentsListResponse,
+  CalendarEventProps,
+} from '@/types';
+
+export function useCalendarView() {
+  const searchParams = useSearchParams();
+  const statusFilter = searchParams.get('status') ?? 'all';
+
+  const [appointments, setAppointments] = useState&lt;Appointment[]&gt;([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedAppointment, setSelectedAppointment] = useState&lt;Appointment | null&gt;(null);
+  const requestIdRef = useRef(0);
+
+  const fetchAppointments = useCallback(async () =&gt; {
+    const requestId = ++requestIdRef.current;
+    setIsLoading(true);
+    const query = buildTableQueryString({
+      skip: 0,
+      take: 200,
+      filters: { status: statusFilter },
+    });
+
+    const data = await api.get&lt;AppointmentsListResponse&gt;(
+      `/api/appointments?${query}`,
+      {
+        errorMessage: 'Failed to load calendar appointments.',
+      }
+    );
+
+    if (requestId !== requestIdRef.current) return;
+
+    if (data?.appointments) {
+      setAppointments(data.appointments);
+    }
+    setIsLoading(false);
+  }, [statusFilter]);
+
+  useEffect(() =&gt; {
+    void fetchAppointments();
+  }, [fetchAppointments]);
+
+  const events: CalendarEventProps[] = useMemo(() =&gt; {
+    return appointments.map((apt) =&gt; {
+      const style = STATUS_EVENT_STYLES[apt.status] || STATUS_EVENT_STYLES.scheduled;
+      const startMs = new Date(apt.date).getTime();
+      const endIso = new Date(startMs + (apt.duration || 30) * 60_000).toISOString();
+
+      return {
+        id: apt.id,
+        title: apt.patientName,
+        start: apt.date,
+        end: endIso,
+        backgroundColor: style.bg,
+        borderColor: style.border,
+        textColor: style.text,
+        extendedProps: {
+          appointment: apt,
+          patientName: apt.patientName,
+          patientPhone: apt.patientPhone,
+          status: apt.status,
+          duration: apt.duration,
+          reason: apt.reason,
+        },
+      };
+    });
+  }, [appointments]);
+
+  const handleSelectAppointment = useCallback((apt: Appointment) =&gt; {
+    setSelectedAppointment(apt);
+  }, []);
+
+  const closeAppointmentModal = useCallback(() =&gt; {
+    setSelectedAppointment(null);
+  }, []);
+
+  return {
+    appointments,
+    events,
+    isLoading,
+    statusFilter,
+    selectedAppointment,
+    handleSelectAppointment,
+    closeAppointmentModal,
+    refetchCalendar: fetchAppointments,
+  };
+}</code></pre>
+<h4 id="potential-improvements">Potential Improvements</h4>
+<ul><li><strong>Network Cancellation</strong>: Uses <code>requestIdRef</code> to ignore stale responses, but does not pass an <code>AbortController</code> <code>signal</code> to <code>api.get</code> to cancel in-flight HTTP requests on rapid filter changes or unmount.</li><li><strong>Fixed <code>take: 200</code> Window</strong>: Clinics with &gt;200 appointments will truncate results. Passing FullCalendar's <code>datesSet</code> <code>[start, end]</code> range to <code>/api/appointments</code> would scale cleanly.</li></ul>
+<hr />
+<h3 id="file-4-srcconstantscalendarts">File 4: <code>src/constants/calendar.ts</code></h3>
+<h4 id="concept-and-purpose">Concept and Purpose</h4>
+<p>Centralizes Framer Motion variants, filter options, and <code>STATUS_EVENT_STYLES</code> color tokens for FullCalendar events.</p>
+<h4 id="your-implementation-verbatim">Your Implementation (Verbatim)</h4>
+<pre><code class="lang-ts">import type { Variants } from 'framer-motion';
+import type { CalendarFilterOption } from '@/types';
+
+export const CALENDAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+export const CALENDAR_PAGE_VARIANTS: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: CALENDAR_EASE },
+  },
+};
+
+export const CALENDAR_FILTER_OPTIONS: CalendarFilterOption[] = [
+  { label: 'All Statuses', value: 'all' },
+  { label: 'Confirmed', value: 'confirmed' },
+  { label: 'Scheduled', value: 'scheduled' },
+  { label: 'Completed', value: 'completed' },
+  { label: 'Cancelled', value: 'cancelled' },
+];
+
+export const STATUS_EVENT_STYLES: Record&lt;
+  string,
+  {
+    bg: string;
+    border: string;
+    text: string;
+    badgeBg: string;
+    badgeText: string;
+    label: string;
+  }
+&gt; = {
+  confirmed: {
+    bg: 'rgba(16, 185, 129, 0.12)',
+    border: '#10b981',
+    text: '#065f46',
+    badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeText: 'text-emerald-700',
+    label: 'Confirmed',
+  },
+  scheduled: {
+    bg: 'rgba(13, 148, 136, 0.12)',
+    border: '#0d9488',
+    text: '#115e59',
+    badgeBg: 'bg-teal-50 text-teal-700 border-teal-200',
+    badgeText: 'text-teal-700',
+    label: 'Scheduled',
+  },
+  completed: {
+    bg: 'rgba(100, 116, 139, 0.1)',
+    border: '#94a3b8',
+    text: '#334155',
+    badgeBg: 'bg-slate-100 text-slate-600 border-slate-200',
+    badgeText: 'text-slate-600',
+    label: 'Completed',
+  },
+  cancelled: {
+    bg: 'rgba(244, 63, 94, 0.1)',
+    border: '#f43f5e',
+    text: '#9f1239',
+    badgeBg: 'bg-rose-50 text-rose-600 border-rose-200',
+    badgeText: 'text-rose-600',
+    label: 'Cancelled',
+  },
+};</code></pre>
+<hr />
+<h3 id="file-5-srctypescalendarts">File 5: <code>src/types/calendar.ts</code></h3>
+<h4 id="concept-and-purpose">Concept and Purpose</h4>
+<p>Defines TypeScript interfaces for FullCalendar events and view props (<code>CalendarEventProps</code>, <code>FullCalendarViewProps</code>, <code>CalendarFilterOption</code>, <code>CalendarViewType</code>).</p>
+<p><em>(Note: Lines 35–139 in <code>src/types/calendar.ts</code> also retain legacy custom-calendar interfaces such as <code>CalendarDayCell</code>, <code>CalendarWeekStripItem</code>, <code>CalendarToolbarProps</code>, <code>CalendarMonthGridProps</code>, and <code>UseCalendarViewReturn</code> that are no longer used by <code>FullCalendarView</code> and can be pruned.)</em></p>
+<hr />
+<h3 id="file-6-srcappapiappointmentsroutets">File 6: <code>src/app/api/appointments/route.ts</code></h3>
+<h4 id="concept-and-purpose">Concept and Purpose</h4>
+<p>Authenticated <code>GET /api/appointments</code> route consumed by <code>useCalendarView</code>.</p>
+<h4 id="your-implementation-verbatim">Your Implementation (Verbatim)</h4>
+<pre><code class="lang-ts">import { NextResponse } from 'next/server';
+import { listClinicAppointments } from '@/lib/appointments/appointments';
+import { getClinicAdmin } from '@/lib/auth/get-clinic-admin';
+import { handleApiError } from '@/lib/errors/handle-api-errors';
+import { appointmentsQuerySchema } from '@/lib/validations/appointments';
+
+export async function GET(req: Request) {
+  try {
+    // 1. Authentication &amp; Authorization
+    const { clinic } = await getClinicAdmin();
+
+    // 2. Input Validation (Zod)
+    const { searchParams } = new URL(req.url);
+    const query = appointmentsQuerySchema.parse({
+      skip: searchParams.get('skip') ?? undefined,
+      take: searchParams.get('take') ?? undefined,
+      search: searchParams.get('search') ?? undefined,
+      status: searchParams.get('status') ?? undefined,
+      sortBy: searchParams.get('sortBy') ?? undefined,
+      sortOrder: searchParams.get('sortOrder') ?? undefined,
+    });
+
+    // 3. Business Logic / Database Operations
+    const { appointments, total, stats } = await listClinicAppointments({
+      clinicId: clinic.id,
+      ...query,
+    });
+
+    // 4. Return Uniform Success
+    return NextResponse.json({
+      success: true,
+      appointments,
+      total,
+      stats,
+    });
+  } catch (error: unknown) {
+    return handleApiError(error);
+  }
+}</code></pre>
+<hr />
+<h2 id="12-official-documentation-references">12. Official Documentation References</h2>
+<ul><li>FullCalendar Documentation: https://fullcalendar.io/docs</li><li>FullCalendar React Component (<code>@fullcalendar/react</code>): https://fullcalendar.io/docs/react</li><li>FullCalendar Event Rendering (<code>eventContent</code>): https://fullcalendar.io/docs/event-render-hooks</li><li>FullCalendar TimeGrid View: https://fullcalendar.io/docs/timegrid-view</li><li>FullCalendar DayGrid View: https://fullcalendar.io/docs/daygrid-view</li></ul>
+</body>
+</html>

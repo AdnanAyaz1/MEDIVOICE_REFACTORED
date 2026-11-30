@@ -8,9 +8,6 @@ import { EASE } from '@/constants/landing';
 export function CTASection() {
   return (
     <section id="contact" className="py-20 md:py-32 text-white relative bg-slate-900 overflow-hidden">
-      {/* Ambient Radial Backdrop Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-tr from-[#0d9488]/20 via-[#0f766e]/15 to-transparent rounded-full blur-3xl pointer-events-none" />
-
       <div className="max-w-container-max mx-auto px-4 md:px-10 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -27,7 +24,7 @@ export function CTASection() {
             transition={{ duration: 0.5, delay: 0.15 }}
             className="relative w-16 h-16 rounded-2xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center mx-auto mb-8 shadow-inner"
           >
-            <div className="absolute inset-0 rounded-2xl border border-teal-400/40 radar-pulse-ring pointer-events-none" />
+            <div className="absolute inset-0 rounded-2xl border border-teal-400/40 animate-radar-pulse pointer-events-none" />
             <PhoneCall className="w-7 h-7 text-teal-400" />
           </motion.div>
 
