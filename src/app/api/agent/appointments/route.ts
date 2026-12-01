@@ -1,56 +1,42 @@
-import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { listClinicAppointments } from '@/lib/appointments/appointments';
+import { verifyAgentApiKey } from '@/lib/auth/verify-agent-key';
 import { handleApiError } from '@/lib/errors/handle-api-errors';
 import { prisma } from '@/lib/prisma';
 import { appointmentsQuerySchema } from '@/lib/validations/appointments';
 
+const dateOrTodaySchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => val.toLowerCase() === 'today' || /^\d{4}-\d{2}-\d{2}$/.test(val),
+    'must be YYYY-MM-DD or "today"'
+  );
+
 const agentAppointmentsQuerySchema = appointmentsQuerySchema.extend({
   clinicId: z.string().trim().min(1, 'clinicId is required'),
-  date: z
-    .string()
-    .trim()
-    .refine(
-      (val) => val.toLowerCase() === 'today' || /^\d{4}-\d{2}-\d{2}$/.test(val),
-      'date must be YYYY-MM-DD or "today"'
-    )
-    .optional(),
+  date: dateOrTodaySchema.optional(),
+  from: dateOrTodaySchema.optional(),
+  to: dateOrTodaySchema.optional(),
 });
 
-function isAuthorizedAgent(req: Request): { ok: boolean; misconfigured?: boolean } {
-  const expected = process.env.INTERNAL_AGENT_API_KEY ?? '';
-  if (!expected) {
-    return { ok: false, misconfigured: true };
-  }
-
-  const provided = req.headers.get('x-agent-api-key') ?? '';
-  if (!provided || provided.length !== expected.length) {
-    return { ok: false };
-  }
-
-  return {
-    ok: crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected)),
-  };
+function resolveDateToken(val: string | undefined, todayIso: string): string | undefined {
+  if (!val) return undefined;
+  return val.toLowerCase() === 'today' ? todayIso : val;
 }
 
 export async function GET(req: Request) {
   try {
-    const auth = isAuthorizedAgent(req);
-    if (auth.misconfigured) {
-      return NextResponse.json(
-        { success: false, error: 'INTERNAL_AGENT_API_KEY is not configured.' },
-        { status: 500 }
-      );
-    }
-    if (!auth.ok) {
-      return NextResponse.json({ success: false, error: 'Unauthorized agent' }, { status: 401 });
-    }
+    const authError = verifyAgentApiKey(req);
+    if (authError) return authError;
 
     const { searchParams } = new URL(req.url);
-    const { clinicId, date, ...query } = agentAppointmentsQuerySchema.parse({
+    const { clinicId, date, from, to, ...query } = agentAppointmentsQuerySchema.parse({
       clinicId: searchParams.get('clinicId') ?? req.headers.get('x-clinic-id') ?? undefined,
       date: searchParams.get('date') ?? undefined,
+      from: searchParams.get('from') ?? undefined,
+      to: searchParams.get('to') ?? undefined,
       skip: searchParams.get('skip') ?? undefined,
       take: searchParams.get('take') ?? undefined,
       search: searchParams.get('search') ?? undefined,
@@ -68,25 +54,34 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: 'Clinic not found' }, { status: 404 });
     }
 
-    const resolvedDate =
-      date?.toLowerCase() === 'today' ? new Date().toISOString().slice(0, 10) : date;
+    const serverToday = new Date().toISOString().slice(0, 10);
+    const resolvedDate = resolveDateToken(date, serverToday);
+    const resolvedFrom = resolveDateToken(from, serverToday);
+    const resolvedTo = resolveDateToken(to, serverToday);
+    const hasDateFilter = Boolean(resolvedDate || resolvedFrom || resolvedTo);
 
     const { appointments, total, stats } = await listClinicAppointments({
       clinicId: clinic.id,
       ...query,
-      ...(resolvedDate ? { take: 200 } : {}),
+      ...(hasDateFilter ? { take: 200 } : {}),
     });
 
-    const filtered = resolvedDate
-      ? appointments.filter((apt) => apt.date.startsWith(resolvedDate))
-      : appointments;
+    const filtered = appointments.filter((apt) => {
+      const aptDay = apt.date.slice(0, 10);
+      if (resolvedDate && aptDay !== resolvedDate) return false;
+      if (resolvedFrom && aptDay < resolvedFrom) return false;
+      if (resolvedTo && aptDay > resolvedTo) return false;
+      return true;
+    });
 
     return NextResponse.json({
       success: true,
       clinicName: clinic.name,
-      serverToday: new Date().toISOString().slice(0, 10),
+      serverToday,
       date: resolvedDate ?? null,
-      total: resolvedDate ? filtered.length : total,
+      from: resolvedFrom ?? null,
+      to: resolvedTo ?? null,
+      total: hasDateFilter ? filtered.length : total,
       appointments: filtered,
       stats,
     });
