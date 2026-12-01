@@ -23,6 +23,7 @@
     "@huggingface/transformers": "^4.3.2",
     "@langchain/textsplitters": "^1.0.2",
     "@livekit/components-react": "^2.9.26",
+    "@livekit/components-styles": "^1.2.0",
     "@livekit/protocol": "^1.55.0",
     "@prisma/client": "6.4.1",
     "@prisma/extension-accelerate": "^3.0.1",
@@ -64,6 +65,7 @@
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "^16.4.6",
+    "@types/events": "^3.0.3",
     "@types/node": "^22.0.0",
     "@types/papaparse": "^5.5.2",
     "@types/react": "^19.0.0",

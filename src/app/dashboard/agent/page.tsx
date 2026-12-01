@@ -1,9 +1,19 @@
+import { PageHeader } from '@/components/dashboard/PageHeader';
 import { VoiceAgentPanel } from '@/components/voice/VoiceAgentPanel';
+import { getClinicAdmin } from '@/lib/auth/get-clinic-admin';
 
-export default function AgentPage() {
+export default async function AgentPage() {
+  const { clinic } = await getClinicAdmin();
+
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <VoiceAgentPanel clinicId="cmww1ycxs0000v734uaobv6gz" />
+    <div className="space-y-6">
+      <PageHeader
+        title="Voice Agent"
+        description="Test your live AI receptionist connected to your clinic schedule."
+      />
+      <div className="flex min-h-[55vh] items-center justify-center">
+        <VoiceAgentPanel clinicId={clinic.id} />
+      </div>
     </div>
   );
 }

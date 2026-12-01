@@ -23,5 +23,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "backend-api", "prisma", "agents", "scripts", "commented-files"]
+  "exclude": ["node_modules", "backend-api", "prisma", "agents", "scripts", "commented-files", "livekit-agent"]
 }
