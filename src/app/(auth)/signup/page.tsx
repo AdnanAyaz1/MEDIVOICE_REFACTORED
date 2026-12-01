@@ -1,9 +1,12 @@
+import { Suspense } from 'react';
 import { AuthLayout, SignUpForm } from '@/components/auth';
 
 export default function SignUpPage() {
   return (
     <AuthLayout>
-      <SignUpForm />
+      <Suspense fallback={null}>
+        <SignUpForm />
+      </Suspense>
     </AuthLayout>
   );
 }
