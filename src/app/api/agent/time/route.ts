@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
-import { verifyAgentApiKey } from '@/lib/auth/verify-agent-key';
+import { assertValidAgentApiKey } from '@/lib/auth/get-clinic-admin';
 import { handleApiError } from '@/lib/errors/handle-api-errors';
 
 export async function GET(req: Request) {
   try {
-    const authError = verifyAgentApiKey(req);
-    if (authError) return authError;
+    assertValidAgentApiKey(req);
 
     const { searchParams } = new URL(req.url);
     const timeZone = searchParams.get('tz') || 'UTC';
