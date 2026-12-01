@@ -11,7 +11,10 @@ const agentAppointmentsQuerySchema = appointmentsQuerySchema.extend({
   date: z
     .string()
     .trim()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be YYYY-MM-DD')
+    .refine(
+      (val) => val.toLowerCase() === 'today' || /^\d{4}-\d{2}-\d{2}$/.test(val),
+      'date must be YYYY-MM-DD or "today"'
+    )
     .optional(),
 });
 
@@ -65,20 +68,25 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: 'Clinic not found' }, { status: 404 });
     }
 
+    const resolvedDate =
+      date?.toLowerCase() === 'today' ? new Date().toISOString().slice(0, 10) : date;
+
     const { appointments, total, stats } = await listClinicAppointments({
       clinicId: clinic.id,
       ...query,
+      ...(resolvedDate ? { take: 200 } : {}),
     });
 
-    const filtered = date
-      ? appointments.filter((apt) => apt.date.startsWith(date))
+    const filtered = resolvedDate
+      ? appointments.filter((apt) => apt.date.startsWith(resolvedDate))
       : appointments;
 
     return NextResponse.json({
       success: true,
       clinicName: clinic.name,
-      date: date ?? null,
-      total: date ? filtered.length : total,
+      serverToday: new Date().toISOString().slice(0, 10),
+      date: resolvedDate ?? null,
+      total: resolvedDate ? filtered.length : total,
       appointments: filtered,
       stats,
     });
