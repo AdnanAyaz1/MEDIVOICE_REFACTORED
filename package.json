@@ -22,6 +22,8 @@
     "@hookform/resolvers": "^7.0.6",
     "@huggingface/transformers": "^4.3.2",
     "@langchain/textsplitters": "^1.0.2",
+    "@livekit/components-react": "^2.9.26",
+    "@livekit/protocol": "^1.55.0",
     "@prisma/client": "6.4.1",
     "@prisma/extension-accelerate": "^3.0.1",
     "@stripe/react-stripe-js": "^6.12.0",
@@ -37,6 +39,8 @@
     "docx": "^9.15.3",
     "framer-motion": "^12.42.2",
     "gsap": "^3.12.5",
+    "livekit-client": "^2.26.0",
+    "livekit-server-sdk": "^2.20.1",
     "lucide-react": "^1.23.0",
     "mammoth": "^1.13.0",
     "next": "^15.5.20",
@@ -76,6 +80,8 @@
     "@prisma/client@6.4.1": true,
     "@prisma/engines@6.4.1": true,
     "esbuild@0.28.2": true,
-    "prisma@6.4.1": true
+    "prisma@6.4.1": true,
+    "onnxruntime-node@1.30.0": true,
+    "protobufjs@7.6.6": true
   }
 }
