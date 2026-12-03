@@ -18,6 +18,9 @@ export async function listClinicAppointments({
   status,
   sortBy,
   sortOrder,
+  date,
+  from,
+  to,
 }: ListClinicAppointmentsParams) {
   const cacheKey = `appointments:${clinicId}:${JSON.stringify({
     skip,
@@ -26,6 +29,9 @@ export async function listClinicAppointments({
     status: status ?? '',
     sortBy: sortBy ?? '',
     sortOrder: sortOrder ?? '',
+    date: date ?? '',
+    from: from ?? '',
+    to: to ?? '',
   })}`;
 
   return getOrSetCache(cacheKey, APPOINTMENTS_CACHE_TTL_MS, async () => {
@@ -33,6 +39,18 @@ export async function listClinicAppointments({
 
     if (status && status !== 'all') {
       where.status = status;
+    }
+
+    if (date || from || to) {
+      const dateFilter: Prisma.DateTimeFilter = {};
+      if (date) {
+        dateFilter.gte = new Date(`${date}T00:00:00.000Z`);
+        dateFilter.lte = new Date(`${date}T23:59:59.999Z`);
+      } else {
+        if (from) dateFilter.gte = new Date(`${from}T00:00:00.000Z`);
+        if (to) dateFilter.lte = new Date(`${to}T23:59:59.999Z`);
+      }
+      where.date = dateFilter;
     }
 
     if (search) {

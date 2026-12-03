@@ -1,7 +1,12 @@
 'use client';
 
 import '@livekit/components-styles';
-import { ControlBar, RoomAudioRenderer, SessionProvider } from '@livekit/components-react';
+import {
+  ControlBar,
+  RoomAudioRenderer,
+  SessionProvider,
+  StartAudio,
+} from '@livekit/components-react';
 import type { UseSessionReturn } from '@livekit/components-react';
 import { Modal } from '@/components/ui/modal';
 import { CallAgentActiveView } from './CallAgentActiveView';
@@ -46,7 +51,8 @@ export function CallAgentModal({
               <p className="text-center text-xs text-slate-500">Connecting to LiveKit room...</p>
             )}
             <CallAgentActiveView />
-            <div className="flex justify-center">
+            <div className="flex flex-col items-center gap-2">
+              <StartAudio label="Click to enable audio playback" />
               <ControlBar
                 controls={{
                   microphone: true,

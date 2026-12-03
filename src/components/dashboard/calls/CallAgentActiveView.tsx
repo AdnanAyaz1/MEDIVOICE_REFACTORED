@@ -1,10 +1,9 @@
 'use client';
 
-import { BarVisualizer } from '@livekit/components-react';
-import { useVoiceAgentStatus } from '@/hooks/useVoiceAgentStatus';
+import { BarVisualizer, useAgent } from '@livekit/components-react';
 
 export function CallAgentActiveView() {
-  const { state, microphoneTrack } = useVoiceAgentStatus();
+  const { state, microphoneTrack } = useAgent();
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-6">

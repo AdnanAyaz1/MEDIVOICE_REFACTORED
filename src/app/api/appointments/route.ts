@@ -11,7 +11,7 @@ export async function GET(req: Request) {
 
     // 2. Input Validation (Zod)
     const { searchParams } = new URL(req.url);
-    const { date, from, to, ...query } = appointmentsQuerySchema.parse({
+    const query = appointmentsQuerySchema.parse({
       skip: searchParams.get('skip') ?? undefined,
       take: searchParams.get('take') ?? undefined,
       search: searchParams.get('search') ?? undefined,
@@ -23,30 +23,17 @@ export async function GET(req: Request) {
       to: searchParams.get('to') ?? undefined,
     });
 
-    const hasDateFilter = Boolean(date || from || to);
-
     // 3. Business Logic / Database Operations
     const { appointments, total, stats } = await listClinicAppointments({
       clinicId: clinic.id,
       ...query,
-      ...(hasDateFilter ? { take: 200 } : {}),
     });
-
-    const filtered = hasDateFilter
-      ? appointments.filter((apt) => {
-          const aptDay = apt.date.slice(0, 10);
-          if (date && aptDay !== date) return false;
-          if (from && aptDay < from) return false;
-          if (to && aptDay > to) return false;
-          return true;
-        })
-      : appointments;
 
     // 4. Return Uniform Success
     return NextResponse.json({
       success: true,
-      appointments: filtered,
-      total: hasDateFilter ? filtered.length : total,
+      appointments,
+      total,
       stats,
     });
   } catch (error: unknown) {
