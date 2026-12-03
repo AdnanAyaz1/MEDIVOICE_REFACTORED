@@ -1,8 +1,53 @@
+import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { getAuth } from '@/lib/auth/use-auth';
 import { AppError } from '@/lib/errors/app-errors';
 
-export async function getClinicAdmin() {
+export function assertValidAgentApiKey(req: Request): void {
+  const expected = process.env.INTERNAL_AGENT_API_KEY ?? '';
+  if (!expected) {
+    throw new AppError('INTERNAL_AGENT_API_KEY is not configured.', 500, 'INTERNAL_ERROR');
+  }
+
+  const provided = req.headers.get('x-agent-api-key') ?? '';
+  if (
+    !provided ||
+    provided.length !== expected.length ||
+    !crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected))
+  ) {
+    throw new AppError('Unauthorized agent.', 401, 'UNAUTHORIZED');
+  }
+}
+
+export async function getClinicAdmin(req?: Request) {
+  if (req && req.headers.has('x-agent-api-key')) {
+    assertValidAgentApiKey(req);
+
+    const { searchParams } = new URL(req.url);
+    const clinicId = (
+      req.headers.get('x-clinic-id') ??
+      searchParams.get('clinicId') ??
+      ''
+    ).trim();
+
+    if (!clinicId) {
+      throw new AppError('clinicId is required for agent requests.', 400, 'BAD_REQUEST');
+    }
+
+    const clinic = await prisma.clinic.findUnique({
+      where: { id: clinicId },
+    });
+
+    if (!clinic) {
+      throw new AppError('No clinic found for this clinicId.', 404, 'NOT_FOUND');
+    }
+
+    return {
+      user: null,
+      clinic,
+    };
+  }
+
   const session = await getAuth();
 
   if (!session?.user) {
