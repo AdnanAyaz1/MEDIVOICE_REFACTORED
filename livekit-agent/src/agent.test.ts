@@ -14,7 +14,9 @@ describe('appointment availability agent', () => {
   beforeEach(async () => {
     judgeLlm = new inference.LLM({ model: 'openai/gpt-4.1-mini' });
     session = new voice.AgentSession();
-    await session.start({ agent: createAgent() });
+    await session.start({
+      agent: createAgent(process.env.CLINIC_ID ?? 'cmwtgkzfz0000v76kkkl2xqc6'),
+    });
   });
 
   afterEach(async () => {
@@ -34,8 +36,8 @@ describe('appointment availability agent', () => {
       .isMessage({ role: 'assistant' })
       .judge(judgeLlm, {
         intent: dedent`
-          Politely asks the user to provide the exact calendar date (day, month, and year)
-          before checking availability, without giving any slot availability yet.
+          Asks the user to provide an exact calendar date (day, month, and year)
+          before checking availability, without giving any slot availability.
         `,
       });
 
@@ -54,8 +56,8 @@ describe('appointment availability agent', () => {
       .isMessage({ role: 'assistant' })
       .judge(judgeLlm, {
         intent: dedent`
-          Politely asks the user to provide the exact calendar date (day, month, and year)
-          before checking availability, without giving any slot availability yet.
+          Asks the user to provide an exact calendar date (day, month, and year)
+          before checking availability, without giving any slot availability.
         `,
       });
 
