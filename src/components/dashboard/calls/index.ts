@@ -1,4 +1,3 @@
-export { AudioOutputSelect } from './AudioOutputSelect';
 export { CallAgentActiveView } from './CallAgentActiveView';
 export { CallAgentModal } from './CallAgentModal';
 export { CallAgentTrigger } from './CallAgentTrigger';

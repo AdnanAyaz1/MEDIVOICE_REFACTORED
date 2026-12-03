@@ -9,7 +9,6 @@ import {
 } from '@livekit/components-react';
 import type { UseSessionReturn } from '@livekit/components-react';
 import { Modal } from '@/components/ui/modal';
-import { AudioOutputSelect } from './AudioOutputSelect';
 import { CallAgentActiveView } from './CallAgentActiveView';
 
 interface CallAgentModalProps {
@@ -63,7 +62,6 @@ export function CallAgentModal({
                   leave: false,
                 }}
               />
-              <AudioOutputSelect />
             </div>
             <RoomAudioRenderer />
           </div>
