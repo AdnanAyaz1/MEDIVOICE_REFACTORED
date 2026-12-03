@@ -29,7 +29,7 @@ export default defineAgent({
       // user says.
 
       stt: new inference.STT({
-        model: 'assemblyai/universal-3-6-pro',
+        model: 'deepgram/flux-general',
       }),
 
       // ------------------------------------------------------
