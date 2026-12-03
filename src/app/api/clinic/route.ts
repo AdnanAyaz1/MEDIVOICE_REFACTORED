@@ -3,27 +3,16 @@ import { prisma } from '@/lib/prisma';
 import { clinicOnboardingSchema } from '@/lib/validations/clinic';
 import { AppError } from '@/lib/errors/app-errors';
 import { handleApiError } from '@/lib/errors/handle-api-errors';
+import { getClinicAdmin } from '@/lib/auth/get-clinic-admin';
 import { getAuth } from '@/lib/auth/use-auth';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const session = await getAuth();
-    if (!session || !session.user) {
-      throw new AppError('Please sign in to continue.', 401, 'UNAUTHORIZED');
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      include: { clinic: true },
-    });
-
-    if (!user || !user.clinic) {
-      throw new AppError('No clinic found for this user.', 404, 'NOT_FOUND');
-    }
+    const { clinic } = await getClinicAdmin(req);
 
     return NextResponse.json({
       success: true,
-      clinic: user.clinic,
+      clinic,
     });
   } catch (error: unknown) {
     return handleApiError(error);

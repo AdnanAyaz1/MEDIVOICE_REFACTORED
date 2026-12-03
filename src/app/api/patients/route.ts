@@ -7,7 +7,7 @@ import { patientFormSchema, patientsQuerySchema } from '@/lib/validations/patien
 export async function GET(req: Request) {
   try {
     // 1. Authentication & Authorization
-    const { clinic } = await getClinicAdmin();
+    const { clinic } = await getClinicAdmin(req);
 
     // 2. Input Validation (Zod)
     const { searchParams } = new URL(req.url);
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     // 1. Authentication & Authorization
-    const { clinic } = await getClinicAdmin();
+    const { clinic } = await getClinicAdmin(req);
 
     // 2. Input Validation (Zod)
     const body = await req.json();

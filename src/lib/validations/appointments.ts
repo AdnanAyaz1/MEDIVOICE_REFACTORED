@@ -24,3 +24,18 @@ export const appointmentIdParamSchema = z.object({
 });
 
 export type AppointmentIdParamInput = z.infer<typeof appointmentIdParamSchema>;
+
+export const createAppointmentSchema = z.object({
+  patientName: z.string().trim().min(2, 'Patient name is required').max(100),
+  patientPhone: z
+    .string()
+    .trim()
+    .regex(/^[\d\+\-\(\)\s]{7,25}$/, 'Please enter a valid phone number'),
+  date: z.string().trim().datetime({ message: 'Appointment date must be a valid ISO datetime' }),
+  duration: z.coerce.number().int().min(15).max(180).default(30),
+  reason: z.string().trim().max(500).optional(),
+  notes: z.string().trim().max(1500).optional(),
+  patientId: z.string().trim().min(1).optional(),
+});
+
+export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>;

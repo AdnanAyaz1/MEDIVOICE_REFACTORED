@@ -8,10 +8,10 @@ interface RouteContext {
   params: Promise<{ appointmentId: string }>;
 }
 
-export async function PATCH(_req: Request, context: RouteContext) {
+export async function PATCH(req: Request, context: RouteContext) {
   try {
     // 1. Authentication & Authorization
-    const { clinic } = await getClinicAdmin();
+    const { clinic } = await getClinicAdmin(req);
 
     // 2. Input Validation (Zod)
     const params = await context.params;

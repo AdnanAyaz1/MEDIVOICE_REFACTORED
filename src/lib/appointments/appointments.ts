@@ -138,7 +138,7 @@ export async function cancelClinicAppointment({
 
   invalidateCacheByPrefix(`appointments:${clinicId}:`);
 
-  return {
+    return {
     appointment: {
       id: updated.id,
       patientName: updated.patientName,
@@ -149,6 +149,90 @@ export async function cancelClinicAppointment({
       reason: updated.reason ?? undefined,
       notes: updated.notes ?? undefined,
       createdAt: updated.createdAt.toISOString(),
+    },
+  };
+}
+
+export async function createClinicAppointment({
+  clinicId,
+  patientName,
+  patientPhone,
+  date,
+  duration,
+  reason,
+  notes,
+  patientId,
+}: {
+  clinicId: string;
+  patientName: string;
+  patientPhone: string;
+  date: string;
+  duration: number;
+  reason?: string;
+  notes?: string;
+  patientId?: string;
+}) {
+  const start = new Date(date);
+  const end = new Date(start.getTime() + duration * 60_000);
+
+  const dayStart = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()));
+  const dayEnd = new Date(dayStart.getTime() + 86_400_000);
+
+  const dayAppointments = await prisma.appointment.findMany({
+    where: {
+      clinicId,
+      status: { not: 'cancelled' },
+      date: { gte: dayStart, lt: dayEnd },
+    },
+    select: { date: true, duration: true },
+  });
+
+  const hasConflict = dayAppointments.some((apt) => {
+    const aptStart = apt.date.getTime();
+    const aptEnd = aptStart + apt.duration * 60_000;
+    return start.getTime() < aptEnd && end.getTime() > aptStart;
+  });
+
+  if (hasConflict) {
+    throw new AppError('This time slot is already booked.', 409, 'SLOT_CONFLICT');
+  }
+
+  let resolvedPatientId = patientId;
+  if (!resolvedPatientId) {
+    const matchedPatient = await prisma.patient.findFirst({
+      where: { clinicId, phone: patientPhone },
+      select: { id: true },
+    });
+    resolvedPatientId = matchedPatient?.id;
+  }
+
+  const created = await prisma.appointment.create({
+    data: {
+      clinicId,
+      patientName,
+      patientPhone,
+      date: start,
+      duration,
+      status: 'scheduled',
+      reason: reason || null,
+      notes: notes || null,
+      patientId: resolvedPatientId || null,
+    },
+  });
+
+  invalidateCacheByPrefix(`appointments:${clinicId}:`);
+
+  return {
+    appointment: {
+      id: created.id,
+      patientName: created.patientName,
+      patientPhone: created.patientPhone,
+      date: created.date.toISOString(),
+      duration: created.duration,
+      status: created.status,
+      reason: created.reason ?? undefined,
+      notes: created.notes ?? undefined,
+      createdAt: created.createdAt.toISOString(),
     },
   };
 }
