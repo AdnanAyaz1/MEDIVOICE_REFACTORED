@@ -34,8 +34,8 @@ export function useVoiceSession(clinicId: string) {
     isConnected: session.isConnected,
     isConnecting: session.connectionState === 'connecting',
     startCall: async () => {
-      await session.room.startAudio().catch(() => {});
       await session.start({ tracks: { microphone: { enabled: true } } });
+      await session.room.startAudio().catch(() => {});
     },
   };
 }
