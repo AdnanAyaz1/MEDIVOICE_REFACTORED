@@ -67,7 +67,7 @@ export function createAgent(clinicId?: string) {
         execute: async ({ date }) => {
           const apiUrl = (process.env.MEDIVOICE_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
           const apiKey = process.env.INTERNAL_AGENT_API_KEY ?? '';
-          const targetClinicId = (clinicId ?? process.env.CLINIC_ID ?? '').trim();
+          const targetClinicId = (clinicId ?? '').trim();
 
           if (!apiKey || !targetClinicId) {
             return 'Unable to check appointments right now because the clinic API credentials are not configured.';

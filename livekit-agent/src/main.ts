@@ -1,5 +1,4 @@
 import { ServerOptions, cli, defineAgent, inference, voice } from '@livekit/agents';
-import { EnhancerModel, audioEnhancement } from '@livekit/plugins-ai-coustics';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { createAgent } from './agent.ts';
@@ -122,26 +121,8 @@ export default defineAgent({
     }
 
     await session.start({
-      // Your actual AI agent:
-      // Instructions, LLM and agent behavior are defined
-      // inside agent.ts.
-
       agent: createAgent(clinicId),
-
-      // LiveKit room in which this agent will communicate.
-
       room: ctx.room,
-
-      // ------------------------------------------------------
-      // AUDIO INPUT CONFIGURATION
-      // ------------------------------------------------------
-
-      inputOptions: {
-        // Removes background noise from incoming audio.
-        noiseCancellation: audioEnhancement({
-          model: EnhancerModel.QuailVfS,
-        }),
-      },
     });
 
     // ========================================================
@@ -158,7 +139,7 @@ export default defineAgent({
     // of waiting for the user to speak first.
 
     session.generateReply({
-      instructions: 'Enthusiastically greet the user and offer to help.',
+      instructions: `Hello! Welcome to MediVoice. I'm so glad you called, how can I help you today?`,
     });
   },
 });

@@ -15,7 +15,7 @@ describe('appointment availability agent', () => {
     judgeLlm = new inference.LLM({ model: 'openai/gpt-4.1-mini' });
     session = new voice.AgentSession();
     await session.start({
-      agent: createAgent(process.env.CLINIC_ID ?? 'cmwtgkzfz0000v76kkkl2xqc6'),
+      agent: createAgent('cmwtgkzfz0000v76kkkl2xqc6'),
     });
   });
 
