@@ -1,22 +1,29 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useSessionMessages } from '@livekit/components-react';
 import type { UseSessionReturn } from '@livekit/components-react';
+import { useForm } from 'react-hook-form';
 import { api } from '@/lib/api-client';
-
-export interface CallTranscriptMessage {
-  id: string;
-  sender: 'agent' | 'caller';
-  text: string;
-  timestamp: number;
-}
+import { callChatSchema, type CallChatInput } from '@/lib/validations/calls';
+import type { CallTranscriptMessage } from '@/types/calls';
 
 export function useCallTranscript(session: UseSessionReturn) {
   const { messages, send, isSending } = useSessionMessages(session);
-  const [chatInput, setChatInput] = useState('');
   const startedAtRef = useRef<number | null>(null);
   const hasSavedRef = useRef(false);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<CallChatInput>({
+    resolver: zodResolver(callChatSchema),
+    defaultValues: { message: '' },
+  });
 
   useEffect(() => {
     if (session.isConnected) {
@@ -51,17 +58,21 @@ export function useCallTranscript(session: UseSessionReturn) {
       });
   }, [messages]);
 
-  const handleSendChat = useCallback(async () => {
-    const trimmed = chatInput.trim();
-    if (!trimmed || isSending) return;
+  const onSubmitChat = useMemo(
+    () =>
+      handleSubmit(async ({ message }) => {
+        if (isSending) return;
+        reset({ message: '' });
 
-    setChatInput('');
-    try {
-      await send(trimmed);
-    } catch {
-      setChatInput(trimmed);
-    }
-  }, [chatInput, isSending, send]);
+        try {
+          await send(message);
+        } catch {
+          reset({ message });
+          setError('message', { message: 'Failed to send message. Please try again.' });
+        }
+      }),
+    [handleSubmit, isSending, reset, send, setError]
+  );
 
   const saveCallRecord = useCallback(
     async (patientName?: string) => {
@@ -95,17 +106,17 @@ export function useCallTranscript(session: UseSessionReturn) {
   );
 
   const resetTranscriptState = useCallback(() => {
-    setChatInput('');
+    reset({ message: '' });
     startedAtRef.current = null;
     hasSavedRef.current = false;
-  }, []);
+  }, [reset]);
 
   return {
     transcriptMessages,
-    chatInput,
-    setChatInput,
+    register,
+    chatErrors: errors,
     isSending,
-    handleSendChat,
+    onSubmitChat,
     saveCallRecord,
     resetTranscriptState,
   };

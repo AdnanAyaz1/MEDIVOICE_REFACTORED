@@ -1,31 +1,12 @@
 'use client';
 
 import '@livekit/components-styles';
-import {
-  ControlBar,
-  RoomAudioRenderer,
-  SessionProvider,
-  StartAudio,
-} from '@livekit/components-react';
-import type { UseSessionReturn } from '@livekit/components-react';
-import type { CallTranscriptMessage } from '@/hooks/useCallTranscript';
+import { SessionProvider } from '@livekit/components-react';
 import { Modal } from '@/components/ui/modal';
+import type { CallAgentModalProps } from '@/types/calls';
 import { CallAgentActiveView } from './CallAgentActiveView';
+import { CallSessionControls } from './CallSessionControls';
 import { CallTranscriptPanel } from './CallTranscriptPanel';
-
-interface CallAgentModalProps {
-  open: boolean;
-  onClose: () => void;
-  session: UseSessionReturn;
-  clinicName: string;
-  isConnecting: boolean;
-  error: string | null;
-  messages: CallTranscriptMessage[];
-  chatInput: string;
-  onChatInputChange: (value: string) => void;
-  onSendChat: () => void;
-  isSending: boolean;
-}
 
 export function CallAgentModal({
   open,
@@ -35,9 +16,9 @@ export function CallAgentModal({
   isConnecting,
   error,
   messages,
-  chatInput,
-  onChatInputChange,
-  onSendChat,
+  register,
+  chatErrors,
+  onSubmitChat,
   isSending,
 }: CallAgentModalProps) {
   return (
@@ -65,24 +46,12 @@ export function CallAgentModal({
             <CallAgentActiveView />
             <CallTranscriptPanel
               messages={messages}
-              chatInput={chatInput}
-              onChatInputChange={onChatInputChange}
-              onSendChat={onSendChat}
+              register={register}
+              errors={chatErrors}
+              onSubmit={onSubmitChat}
               isSending={isSending}
             />
-            <div className="flex flex-col items-center gap-2">
-              <StartAudio label="Click to enable audio playback" />
-              <ControlBar
-                controls={{
-                  microphone: true,
-                  camera: false,
-                  screenShare: false,
-                  chat: false,
-                  leave: false,
-                }}
-              />
-            </div>
-            <RoomAudioRenderer />
+            <CallSessionControls />
           </div>
         </SessionProvider>
       )}

@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+import type { FormEventHandler, ReactNode } from 'react';
+import type { UseSessionReturn } from '@livekit/components-react';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
+import type { CallChatInput } from '@/lib/validations/calls';
 
 export type CallOutcome = 'completed' | 'transferred' | 'missed' | 'failed';
 export type CallSentiment = 'positive' | 'neutral' | 'negative';
@@ -70,4 +73,33 @@ export interface UseCallsPageReturn {
   deleteId: string | null;
   handleDelete: (call: Call) => Promise<void>;
   refetch: () => Promise<any> | void;
+}
+
+export interface CallTranscriptMessage {
+  id: string;
+  sender: 'agent' | 'caller';
+  text: string;
+  timestamp: number;
+}
+
+export interface CallTranscriptPanelProps {
+  messages: CallTranscriptMessage[];
+  register: UseFormRegister<CallChatInput>;
+  errors: FieldErrors<CallChatInput>;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  isSending: boolean;
+}
+
+export interface CallAgentModalProps {
+  open: boolean;
+  onClose: () => void;
+  session: UseSessionReturn;
+  clinicName: string;
+  isConnecting: boolean;
+  error: string | null;
+  messages: CallTranscriptMessage[];
+  register: UseFormRegister<CallChatInput>;
+  chatErrors: FieldErrors<CallChatInput>;
+  onSubmitChat: FormEventHandler<HTMLFormElement>;
+  isSending: boolean;
 }

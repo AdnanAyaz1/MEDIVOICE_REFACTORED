@@ -1,6 +1,7 @@
 export { CallAgentActiveView } from './CallAgentActiveView';
 export { CallAgentModal } from './CallAgentModal';
 export { CallAgentTrigger } from './CallAgentTrigger';
+export { CallSessionControls } from './CallSessionControls';
 export { CallTranscriptPanel } from './CallTranscriptPanel';
 export { CallInfoCard } from './CallInfoCard';
 export { CallDetailsModal } from './CallDetailsModal';

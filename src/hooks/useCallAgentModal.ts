@@ -47,10 +47,10 @@ export function useCallAgentModal() {
   const { session, isConnected, isConnecting, startCall } = useVoiceSession(clinicId);
   const {
     transcriptMessages,
-    chatInput,
-    setChatInput,
+    register,
+    chatErrors,
     isSending,
-    handleSendChat,
+    onSubmitChat,
     saveCallRecord,
     resetTranscriptState,
   } = useCallTranscript(session);
@@ -97,10 +97,10 @@ export function useCallAgentModal() {
     isConnecting,
     error,
     transcriptMessages,
-    chatInput,
-    setChatInput,
+    register,
+    chatErrors,
     isSending,
-    handleSendChat,
+    onSubmitChat,
     handleOpenCall,
     handleCloseCall,
   };

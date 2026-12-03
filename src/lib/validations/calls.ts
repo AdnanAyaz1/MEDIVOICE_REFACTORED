@@ -38,3 +38,9 @@ export const createCallSchema = z.object({
 });
 
 export type CreateCallInput = z.infer<typeof createCallSchema>;
+
+export const callChatSchema = z.object({
+  message: z.string().trim().min(1, 'Please enter a message').max(2000),
+});
+
+export type CallChatInput = z.infer<typeof callChatSchema>;

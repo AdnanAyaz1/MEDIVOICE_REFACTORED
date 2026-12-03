@@ -13,10 +13,10 @@ export function CallAgentTrigger() {
     isConnecting,
     error,
     transcriptMessages,
-    chatInput,
-    setChatInput,
+    register,
+    chatErrors,
     isSending,
-    handleSendChat,
+    onSubmitChat,
     handleOpenCall,
     handleCloseCall,
   } = useCallAgentModal();
@@ -41,9 +41,9 @@ export function CallAgentTrigger() {
         isConnecting={isConnecting}
         error={error}
         messages={transcriptMessages}
-        chatInput={chatInput}
-        onChatInputChange={setChatInput}
-        onSendChat={handleSendChat}
+        register={register}
+        chatErrors={chatErrors}
+        onSubmitChat={onSubmitChat}
         isSending={isSending}
       />
     </>
