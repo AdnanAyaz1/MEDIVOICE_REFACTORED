@@ -1,7 +1,7 @@
 'use client';
 
 import { PageHeader } from '@/components/dashboard/PageHeader';
-import { CallsView } from '@/components/dashboard/calls';
+import { CallAgentTrigger, CallsView } from '@/components/dashboard/calls';
 import { CALLS_PAGE_VARIANTS } from '@/constants/calls';
 import { motion } from 'framer-motion';
 
@@ -16,6 +16,7 @@ export default function CallsPage() {
       <PageHeader
         title="Call Logs"
         description="Review AI receptionist call transcripts, summaries, and outcomes."
+        actions={<CallAgentTrigger />}
       />
 
       <CallsView />
