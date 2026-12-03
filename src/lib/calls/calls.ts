@@ -2,7 +2,6 @@ import { Prisma } from '@prisma/client';
 import { getOrSetCache, invalidateCacheByPrefix } from '@/lib/cache/server-cache';
 import { AppError } from '@/lib/errors/app-errors';
 import { accelerateCache, prisma } from '@/lib/prisma';
-import { analyzeSentiment } from '@/lib/sentiment';
 import type { CallMessageInput, CallsQueryInput, CreateCallInput } from '@/lib/validations/calls';
 
 const CALLS_CACHE_TTL_MS = 30_000;
@@ -133,6 +132,7 @@ async function resolveSentiment(
   }
 
   try {
+    const { analyzeSentiment } = await import('@/lib/sentiment');
     const result = await analyzeSentiment(transcript.slice(0, 1500));
     const normalized = result.label.toLowerCase();
     if (normalized === 'positive' || normalized === 'negative' || normalized === 'neutral') {
