@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api-client';
+import { useCallTranscript } from './useCallTranscript';
 import { useVoiceSession } from './useVoiceSession';
 
 interface ClinicIdentityResponse {
@@ -44,10 +45,20 @@ export function useCallAgentModal() {
   }, []);
 
   const { session, isConnected, isConnecting, startCall } = useVoiceSession(clinicId);
+  const {
+    transcriptMessages,
+    chatInput,
+    setChatInput,
+    isSending,
+    handleSendChat,
+    saveCallRecord,
+    resetTranscriptState,
+  } = useCallTranscript(session);
 
   const handleOpenCall = useCallback(async () => {
     if (!clinicId) return;
 
+    resetTranscriptState();
     setError(null);
     setIsOpen(true);
 
@@ -57,18 +68,24 @@ export function useCallAgentModal() {
       const message = err instanceof Error ? err.message : 'Unable to connect to the voice agent.';
       setError(message);
     }
-  }, [clinicId, startCall]);
+  }, [clinicId, resetTranscriptState, startCall]);
 
   const handleCloseCall = useCallback(async () => {
     setIsOpen(false);
     setError(null);
 
     try {
+      await saveCallRecord(clinicName);
+    } catch {
+      // Ignore save errors when closing modal
+    }
+
+    try {
       await session.end();
     } catch {
       // Ignore disconnect errors when closing modal
     }
-  }, [session]);
+  }, [clinicName, saveCallRecord, session]);
 
   return {
     clinicName,
@@ -79,6 +96,11 @@ export function useCallAgentModal() {
     isConnected,
     isConnecting,
     error,
+    transcriptMessages,
+    chatInput,
+    setChatInput,
+    isSending,
+    handleSendChat,
     handleOpenCall,
     handleCloseCall,
   };

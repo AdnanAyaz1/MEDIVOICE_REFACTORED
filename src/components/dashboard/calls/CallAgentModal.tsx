@@ -8,8 +8,10 @@ import {
   StartAudio,
 } from '@livekit/components-react';
 import type { UseSessionReturn } from '@livekit/components-react';
+import type { CallTranscriptMessage } from '@/hooks/useCallTranscript';
 import { Modal } from '@/components/ui/modal';
 import { CallAgentActiveView } from './CallAgentActiveView';
+import { CallTranscriptPanel } from './CallTranscriptPanel';
 
 interface CallAgentModalProps {
   open: boolean;
@@ -18,6 +20,11 @@ interface CallAgentModalProps {
   clinicName: string;
   isConnecting: boolean;
   error: string | null;
+  messages: CallTranscriptMessage[];
+  chatInput: string;
+  onChatInputChange: (value: string) => void;
+  onSendChat: () => void;
+  isSending: boolean;
 }
 
 export function CallAgentModal({
@@ -27,6 +34,11 @@ export function CallAgentModal({
   clinicName,
   isConnecting,
   error,
+  messages,
+  chatInput,
+  onChatInputChange,
+  onSendChat,
+  isSending,
 }: CallAgentModalProps) {
   return (
     <Modal
@@ -51,6 +63,13 @@ export function CallAgentModal({
               <p className="text-center text-xs text-slate-500">Connecting to LiveKit room...</p>
             )}
             <CallAgentActiveView />
+            <CallTranscriptPanel
+              messages={messages}
+              chatInput={chatInput}
+              onChatInputChange={onChatInputChange}
+              onSendChat={onSendChat}
+              isSending={isSending}
+            />
             <div className="flex flex-col items-center gap-2">
               <StartAudio label="Click to enable audio playback" />
               <ControlBar

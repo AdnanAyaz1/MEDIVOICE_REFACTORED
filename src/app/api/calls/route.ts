@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getClinicAdmin } from '@/lib/auth/get-clinic-admin';
-import { listClinicCalls } from '@/lib/calls/calls';
+import { createClinicCall, listClinicCalls } from '@/lib/calls/calls';
 import { handleApiError } from '@/lib/errors/handle-api-errors';
-import { callsQuerySchema } from '@/lib/validations/calls';
+import { callsQuerySchema, createCallSchema } from '@/lib/validations/calls';
 
 export async function GET(req: Request) {
   try {
@@ -33,6 +33,34 @@ export async function GET(req: Request) {
       calls,
       total,
     });
+  } catch (error: unknown) {
+    return handleApiError(error);
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    // 1. Authentication & Authorization (supports both clinic session and agent API key)
+    const { clinic } = await getClinicAdmin(req);
+
+    // 2. Input Validation (Zod)
+    const body = await req.json();
+    const data = createCallSchema.parse(body);
+
+    // 3. Business Logic / Database Operations
+    const call = await createClinicCall({
+      clinicId: clinic.id,
+      ...data,
+    });
+
+    // 4. Return Uniform Success
+    return NextResponse.json(
+      {
+        success: true,
+        call,
+      },
+      { status: 201 }
+    );
   } catch (error: unknown) {
     return handleApiError(error);
   }

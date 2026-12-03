@@ -2,7 +2,8 @@ import { Prisma } from '@prisma/client';
 import { getOrSetCache, invalidateCacheByPrefix } from '@/lib/cache/server-cache';
 import { AppError } from '@/lib/errors/app-errors';
 import { accelerateCache, prisma } from '@/lib/prisma';
-import type { CallsQueryInput } from '@/lib/validations/calls';
+import { analyzeSentiment } from '@/lib/sentiment';
+import type { CallMessageInput, CallsQueryInput, CreateCallInput } from '@/lib/validations/calls';
 
 const CALLS_CACHE_TTL_MS = 30_000;
 
@@ -107,4 +108,85 @@ export async function deleteClinicCall({
   invalidateCacheByPrefix(`analytics:${clinicId}:`);
 
   return { deleted: true, id: callId };
+}
+
+export function formatCallMessages(messages?: CallMessageInput[]): string | undefined {
+  if (!messages || messages.length === 0) {
+    return undefined;
+  }
+
+  return messages
+    .map((msg) => `${msg.sender === 'agent' ? 'Agent' : 'Caller'}: ${msg.text.trim()}`)
+    .join('\n');
+}
+
+async function resolveSentiment(
+  explicitSentiment: CreateCallInput['sentiment'],
+  transcript?: string
+): Promise<'positive' | 'neutral' | 'negative' | undefined> {
+  if (explicitSentiment) {
+    return explicitSentiment;
+  }
+
+  if (!transcript || transcript.trim().length === 0) {
+    return undefined;
+  }
+
+  try {
+    const result = await analyzeSentiment(transcript.slice(0, 1500));
+    const normalized = result.label.toLowerCase();
+    if (normalized === 'positive' || normalized === 'negative' || normalized === 'neutral') {
+      return normalized;
+    }
+    return 'neutral';
+  } catch {
+    return undefined;
+  }
+}
+
+export interface CreateClinicCallParams extends CreateCallInput {
+  clinicId: string;
+}
+
+export async function createClinicCall({
+  clinicId,
+  patientPhone,
+  patientName,
+  duration,
+  outcome,
+  sentiment,
+  summary,
+  transcript,
+  messages,
+}: CreateClinicCallParams) {
+  const formattedTranscript = transcript?.trim() || formatCallMessages(messages);
+  const resolvedSentiment = await resolveSentiment(sentiment, formattedTranscript);
+
+  const call = await prisma.call.create({
+    data: {
+      clinicId,
+      patientPhone,
+      patientName: patientName ?? null,
+      duration,
+      outcome,
+      sentiment: resolvedSentiment ?? null,
+      summary: summary ?? null,
+      transcript: formattedTranscript ?? null,
+    },
+  });
+
+  invalidateCacheByPrefix(`calls:${clinicId}:`);
+  invalidateCacheByPrefix(`analytics:${clinicId}:`);
+
+  return {
+    id: call.id,
+    patientPhone: call.patientPhone,
+    patientName: call.patientName ?? undefined,
+    duration: call.duration,
+    outcome: call.outcome,
+    sentiment: call.sentiment ?? undefined,
+    summary: call.summary ?? undefined,
+    transcript: call.transcript ?? undefined,
+    createdAt: call.createdAt.toISOString(),
+  };
 }

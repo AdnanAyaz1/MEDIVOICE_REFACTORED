@@ -12,6 +12,11 @@ export function CallAgentTrigger() {
     session,
     isConnecting,
     error,
+    transcriptMessages,
+    chatInput,
+    setChatInput,
+    isSending,
+    handleSendChat,
     handleOpenCall,
     handleCloseCall,
   } = useCallAgentModal();
@@ -35,6 +40,11 @@ export function CallAgentTrigger() {
         clinicName={clinicName}
         isConnecting={isConnecting}
         error={error}
+        messages={transcriptMessages}
+        chatInput={chatInput}
+        onChatInputChange={setChatInput}
+        onSendChat={handleSendChat}
+        isSending={isSending}
       />
     </>
   );

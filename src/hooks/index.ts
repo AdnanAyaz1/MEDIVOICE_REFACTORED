@@ -21,6 +21,7 @@ export * from './useKnowledgeDocuments';
 export * from './useAppointments';
 export * from './useCalls';
 export * from './useCallAgentModal';
+export * from './useCallTranscript';
 export * from './usePatients';
 export * from './useDashboardOverview';
 export * from './useUploadDocumentForm';
