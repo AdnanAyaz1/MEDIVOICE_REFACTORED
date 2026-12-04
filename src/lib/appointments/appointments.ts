@@ -1,6 +1,7 @@
 import { Prisma, type AppointmentStatus } from '@prisma/client';
 import { getOrSetCache, invalidateCacheByPrefix } from '@/lib/cache/server-cache';
 import { AppError } from '@/lib/errors/app-errors';
+import { createClinicPatient } from '@/lib/patients/patients';
 import { accelerateCache, prisma } from '@/lib/prisma';
 import type { AppointmentsQueryInput } from '@/lib/validations/appointments';
 
@@ -203,7 +204,19 @@ export async function createClinicAppointment({
       where: { clinicId, phone: patientPhone },
       select: { id: true },
     });
-    resolvedPatientId = matchedPatient?.id;
+
+    if (matchedPatient) {
+      resolvedPatientId = matchedPatient.id;
+    } else {
+      const createdPatient = await createClinicPatient({
+        clinicId,
+        data: {
+          name: patientName,
+          phone: patientPhone,
+        },
+      });
+      resolvedPatientId = createdPatient.id;
+    }
   }
 
   const created = await prisma.appointment.create({

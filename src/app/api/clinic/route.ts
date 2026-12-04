@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { clinicOnboardingSchema } from '@/lib/validations/clinic';
 import { AppError } from '@/lib/errors/app-errors';
 import { handleApiError } from '@/lib/errors/handle-api-errors';
-import { getClinicAdmin } from '@/lib/auth/get-clinic-admin';
+import { getClinicAdmin, invalidateClinicAdminCache } from '@/lib/auth/get-clinic-admin';
 import { getAuth } from '@/lib/auth/use-auth';
 
 export async function GET(req: Request) {
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const session = await getAuth();
+    const session = await getAuth(req);
     if (!session || !session.user) {
       throw new AppError('Please sign in to continue.', 401, 'UNAUTHORIZED');
     }
@@ -54,6 +54,8 @@ export async function PATCH(req: Request) {
         description: description || null,
       },
     });
+
+    invalidateClinicAdminCache(user.clinicId);
 
     return NextResponse.json({
       success: true,

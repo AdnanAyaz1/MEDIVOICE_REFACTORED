@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, MessageSquare, Clock, FileText } from 'lucide-react';
+import { ChevronDown, ChevronUp, MessageSquare, Clock, FileText, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal/Modal';
 import { MarkdownRenderer } from '@/components/ui/markdown';
 import { CallInfoCard } from './CallInfoCard';
@@ -9,7 +10,13 @@ import { CALL_OUTCOME_CONFIG, CALL_SENTIMENT_CONFIG } from '@/constants';
 import { formatDuration, formatDate, formatTime } from '@/lib/utils';
 import type { CallDetailsModalProps } from '@/types';
 
-export function CallDetailsModal({ call, open, onClose }: CallDetailsModalProps) {
+export function CallDetailsModal({
+  call,
+  open,
+  onClose,
+  onSummarize,
+  isSummarizing = false,
+}: CallDetailsModalProps) {
   const [showTranscript, setShowTranscript] = useState(false);
 
   if (!call) return null;
@@ -50,14 +57,34 @@ export function CallDetailsModal({ call, open, onClose }: CallDetailsModalProps)
         )}
 
         {/* Summary */}
-        {call.summary && (
-          <div className="space-y-2">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Summary</h4>
+            {onSummarize && call.transcript && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                isLoading={isSummarizing}
+                onClick={() => onSummarize(call)}
+                leftIcon={<Sparkles className="w-3.5 h-3.5 text-[#0d9488]" />}
+              >
+                {call.summary ? 'Regenerate' : 'Generate Summary'}
+              </Button>
+            )}
+          </div>
+          {call.summary ? (
             <div className="bg-slate-50/80 border border-[rgba(13,148,136,0.06)] rounded-xl p-4">
               <MarkdownRenderer content={call.summary} />
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="bg-slate-50/80 border border-dashed border-slate-200 rounded-xl p-4 text-xs text-slate-400">
+              {call.transcript
+                ? 'No summary yet. Click "Generate Summary" to create one from the transcript.'
+                : 'No summary or transcript available for this call.'}
+            </div>
+          )}
+        </div>
 
         {/* Transcript */}
         <div className="space-y-2">

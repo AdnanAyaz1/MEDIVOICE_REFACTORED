@@ -1,7 +1,18 @@
 import crypto from 'crypto';
-import { prisma } from '@/lib/prisma';
 import { getAuth } from '@/lib/auth/use-auth';
+import { getOrSetCache, invalidateCacheByPrefix, invalidateCacheKey } from '@/lib/cache/server-cache';
 import { AppError } from '@/lib/errors/app-errors';
+import { prisma } from '@/lib/prisma';
+
+const CLINIC_CACHE_TTL_MS = 60_000;
+
+export function invalidateClinicAdminCache(clinicId?: string): void {
+  if (clinicId) {
+    invalidateCacheKey(`auth:clinic:${clinicId}`);
+    return;
+  }
+  invalidateCacheByPrefix('auth:clinic:');
+}
 
 export function assertValidAgentApiKey(req: Request): void {
   const expected = process.env.INTERNAL_AGENT_API_KEY ?? '';
@@ -48,12 +59,42 @@ export async function getClinicAdmin(req?: Request) {
     };
   }
 
-  const session = await getAuth();
+  const session = await getAuth(req);
 
   if (!session?.user) {
     throw new AppError('Please sign in to continue.', 401, 'UNAUTHORIZED');
   }
 
+  const sessionUser = session.user as typeof session.user & {
+    clinicId?: string | null;
+    role?: string | null;
+  };
+
+  if (sessionUser.clinicId) {
+    if (sessionUser.role && sessionUser.role !== 'ADMIN') {
+      throw new AppError('Only clinic administrators can perform this action.', 403, 'FORBIDDEN');
+    }
+
+    const clinic = await getOrSetCache(
+      `auth:clinic:${sessionUser.clinicId}`,
+      CLINIC_CACHE_TTL_MS,
+      () =>
+        prisma.clinic.findUnique({
+          where: { id: sessionUser.clinicId! },
+        })
+    );
+
+    if (!clinic) {
+      throw new AppError('No clinic found for this user.', 404, 'NOT_FOUND');
+    }
+
+    return {
+      user: sessionUser,
+      clinic,
+    };
+  }
+
+  // Fallback for pre-existing session cookies minted before clinicId/role were added to additionalFields
   const user = await prisma.user.findUnique({
     where: {
       id: session.user.id,

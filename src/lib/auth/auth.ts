@@ -50,6 +50,17 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
+      clinicId: {
+        type: 'string',
+        required: false,
+        input: false,
+      },
+      role: {
+        type: 'string',
+        required: false,
+        defaultValue: 'ADMIN',
+        input: false,
+      },
     },
 
     // Change email

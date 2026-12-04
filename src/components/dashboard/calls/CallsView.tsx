@@ -25,6 +25,8 @@ export function CallsView() {
     handleDeleteCall,
     cancelDeleteCall,
     confirmDeleteCall,
+    isSummarizing,
+    handleSummarizeCall,
   } = useCalls();
 
   return (
@@ -51,6 +53,8 @@ export function CallsView() {
         call={selectedCall}
         open={Boolean(selectedCall)}
         onClose={closeCallModal}
+        onSummarize={handleSummarizeCall}
+        isSummarizing={isSummarizing}
       />
 
       <ConfirmDeleteModal

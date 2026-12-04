@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { getOrSetCache, invalidateCacheByPrefix } from '@/lib/cache/server-cache';
+import { generateCallSummary } from '@/lib/calls/summarize';
 import { AppError } from '@/lib/errors/app-errors';
 import { accelerateCache, prisma } from '@/lib/prisma';
 import type { CallMessageInput, CallsQueryInput, CreateCallInput } from '@/lib/validations/calls';
@@ -160,7 +161,14 @@ export async function createClinicCall({
   messages,
 }: CreateClinicCallParams) {
   const formattedTranscript = transcript?.trim() || formatCallMessages(messages);
-  const resolvedSentiment = await resolveSentiment(sentiment, formattedTranscript);
+  const [resolvedSentiment, resolvedSummary] = await Promise.all([
+    resolveSentiment(sentiment, formattedTranscript),
+    summary?.trim()
+      ? Promise.resolve(summary.trim())
+      : formattedTranscript
+        ? generateCallSummary(formattedTranscript)
+        : Promise.resolve(undefined),
+  ]);
 
   const call = await prisma.call.create({
     data: {
@@ -170,7 +178,7 @@ export async function createClinicCall({
       duration,
       outcome,
       sentiment: resolvedSentiment ?? null,
-      summary: summary ?? null,
+      summary: resolvedSummary ?? null,
       transcript: formattedTranscript ?? null,
     },
   });
@@ -188,5 +196,47 @@ export async function createClinicCall({
     summary: call.summary ?? undefined,
     transcript: call.transcript ?? undefined,
     createdAt: call.createdAt.toISOString(),
+  };
+}
+
+export async function summarizeClinicCall({
+  clinicId,
+  callId,
+}: {
+  clinicId: string;
+  callId: string;
+}) {
+  const existing = await prisma.call.findFirst({
+    where: { id: callId, clinicId },
+  });
+
+  if (!existing) {
+    throw new AppError('Call record not found.', 404, 'RECORD_NOT_FOUND');
+  }
+
+  if (!existing.transcript || existing.transcript.trim().length === 0) {
+    throw new AppError('This call has no transcript to summarize.', 400, 'TRANSCRIPT_REQUIRED');
+  }
+
+  const summary = await generateCallSummary(existing.transcript);
+
+  const updated = await prisma.call.update({
+    where: { id: existing.id },
+    data: { summary },
+  });
+
+  invalidateCacheByPrefix(`calls:${clinicId}:`);
+  invalidateCacheByPrefix(`analytics:${clinicId}:`);
+
+  return {
+    id: updated.id,
+    patientPhone: updated.patientPhone,
+    patientName: updated.patientName ?? undefined,
+    duration: updated.duration,
+    outcome: updated.outcome,
+    sentiment: updated.sentiment ?? undefined,
+    summary: updated.summary ?? undefined,
+    transcript: updated.transcript ?? undefined,
+    createdAt: updated.createdAt.toISOString(),
   };
 }

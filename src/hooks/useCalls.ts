@@ -21,6 +21,7 @@ export function useCalls() {
   const [selectedCall, setSelectedCall] = useState<Call | null>(null);
   const [callToDelete, setCallToDelete] = useState<Call | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSummarizing, setIsSummarizing] = useState(false);
 
   const page = Number(searchParams.get('page')) || 1;
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -159,6 +160,29 @@ export function useCalls() {
     }
   }, [callToDelete]);
 
+  const handleSummarizeCall = useCallback(async (call: Call) => {
+    setIsSummarizing(true);
+    try {
+      const data = await api.post<{ call: Call }>(`/api/calls/${call.id}/summary`, {
+        showSuccess: true,
+        successMessage: 'Call summary generated.',
+        errorMessage: 'Failed to generate call summary.',
+      });
+
+      if (data?.call) {
+        cacheRef.current = cacheRef.current.map((item) =>
+          item?.id === data.call.id ? data.call : item
+        );
+        setCalls((prev) =>
+          prev.map((item) => (item.id === data.call.id ? data.call : item))
+        );
+        setSelectedCall((prev) => (prev?.id === data.call.id ? data.call : prev));
+      }
+    } finally {
+      setIsSummarizing(false);
+    }
+  }, []);
+
   return {
     calls,
     total,
@@ -175,5 +199,7 @@ export function useCalls() {
     handleDeleteCall,
     cancelDeleteCall,
     confirmDeleteCall,
+    isSummarizing,
+    handleSummarizeCall,
   };
 }

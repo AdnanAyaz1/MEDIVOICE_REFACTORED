@@ -51,6 +51,8 @@ export interface CallDetailsModalProps {
   call: Call | null;
   open: boolean;
   onClose: () => void;
+  onSummarize?: (call: Call) => void;
+  isSummarizing?: boolean;
 }
 
 export interface GetCallColumnsOptions {
