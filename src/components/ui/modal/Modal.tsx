@@ -41,7 +41,7 @@ export function Modal({
             role="dialog"
             aria-modal="true"
             className={cn(
-              'relative w-full',
+              'relative w-full max-h-[90vh] overflow-y-auto',
               MODAL_SIZE_MAP[size],
               'bg-white/95 backdrop-blur-xl',
               'border border-[rgba(13,148,136,0.08)]',
@@ -70,14 +70,14 @@ export function Modal({
 
             {/* Header */}
             {(title || description) && (
-              <div className="px-6 pt-6 pb-0">
+              <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-0 pr-12">
                 {title && <h2 className="text-lg font-bold text-slate-900">{title}</h2>}
                 {description && <p className="text-sm text-slate-500 mt-1">{description}</p>}
               </div>
             )}
 
             {/* Content */}
-            <div className="p-6">{children}</div>
+            <div className="p-4 sm:p-6">{children}</div>
           </motion.div>
         </div>
       )}

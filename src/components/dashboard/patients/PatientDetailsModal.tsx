@@ -24,7 +24,7 @@ export function PatientDetailsModal({
         </div>
 
         {/* Contact info grid */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <PatientInfoCard label="Phone" value={patient.phone} />
           <PatientInfoCard label="Email" value={patient.email || 'Not provided'} />
           <PatientInfoCard

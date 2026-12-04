@@ -19,7 +19,7 @@ import type { PeakHoursChartProps } from '@/types';
 
 export function PeakHoursChart({ data }: PeakHoursChartProps) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-6">
+    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-4 sm:p-6">
       <div className="mb-4">
         <h3 className="text-sm font-semibold text-slate-900">Peak Hours</h3>
         <p className="text-xs text-slate-400 mt-0.5">Call volume by time of day</p>

@@ -42,7 +42,7 @@ export function BillingView() {
       {/* Embedded Checkout Mode if Plan is Selected */}
       {selectedCheckoutPlan ? (
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setSelectedCheckoutPlan(null)}

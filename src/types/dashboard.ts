@@ -105,6 +105,8 @@ export interface SidebarProps {
   children: React.ReactNode;
   className?: string;
   collapsed?: boolean;
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
 export interface NavItem {
@@ -117,7 +119,12 @@ export interface NavItem {
 export interface SidebarNavProps {
   items: NavItem[];
   collapsed?: boolean;
+  onNavigate?: () => void;
   className?: string;
+}
+
+export interface TopNavbarProps {
+  onMenuClick?: () => void;
 }
 
 export interface DashboardOverviewStats {

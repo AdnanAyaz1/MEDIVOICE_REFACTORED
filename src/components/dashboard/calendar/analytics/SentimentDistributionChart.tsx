@@ -25,7 +25,7 @@ export function SentimentDistributionChart({ data }: SentimentDistributionChartP
     ANALYTICS_COLORS[index % ANALYTICS_COLORS.length];
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-6">
+    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-4 sm:p-6">
       <h3 className="text-sm font-semibold text-slate-900 mb-4">Sentiment Distribution</h3>
       <div className="h-64 flex items-center justify-center">
         {data.length > 0 ? (

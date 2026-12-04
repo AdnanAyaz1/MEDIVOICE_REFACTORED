@@ -5,7 +5,12 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import type { SidebarNavProps } from '@/types';
 
-export function SidebarNav({ items, collapsed = false, className }: SidebarNavProps) {
+export function SidebarNav({
+  items,
+  collapsed = false,
+  onNavigate,
+  className,
+}: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
@@ -18,6 +23,7 @@ export function SidebarNav({ items, collapsed = false, className }: SidebarNavPr
           <Link
             key={item.href}
             href={item.href}
+            onClick={onNavigate}
             title={collapsed ? item.label : undefined}
             className={cn(
               'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium',

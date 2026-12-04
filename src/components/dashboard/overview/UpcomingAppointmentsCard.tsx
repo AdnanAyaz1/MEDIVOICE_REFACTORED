@@ -9,7 +9,7 @@ import { StatusBadge } from '@/components/ui/tables/StatusBadge';
 
 export function UpcomingAppointmentsCard({ appointments }: UpcomingAppointmentsCardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-6">
+    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-4 sm:p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-semibold text-slate-900">Upcoming Appointments</h3>
         <Link

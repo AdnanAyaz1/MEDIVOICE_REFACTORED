@@ -4,9 +4,10 @@ import Link from 'next/link';
 import { Dropdown } from '@/components/ui/dropdown';
 import { TOP_NAV_NOTIFICATIONS, TOP_NAV_PROFILE_ITEMS } from '@/constants/ui';
 import { useTopNavbar } from '@/hooks';
-import { Bell, ChevronDown, LogOut } from 'lucide-react';
+import type { TopNavbarProps } from '@/types';
+import { Bell, ChevronDown, LogOut, Menu } from 'lucide-react';
 
-export function TopNavbar() {
+export function TopNavbar({ onMenuClick }: TopNavbarProps) {
   const {
     profileOpen,
     setProfileOpen,
@@ -16,7 +17,20 @@ export function TopNavbar() {
   } = useTopNavbar();
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/70 backdrop-blur-xl border-b border-[rgba(13,148,136,0.06)] flex items-center justify-end px-6 lg:px-8">
+    <header className="sticky top-0 z-30 h-16 bg-white/70 backdrop-blur-xl border-b border-[rgba(13,148,136,0.06)] flex items-center justify-between lg:justify-end px-4 sm:px-6 lg:px-8">
+      {/* Left — Mobile Menu Trigger */}
+      <div className="flex items-center gap-2.5 lg:hidden">
+        <button
+          type="button"
+          onClick={onMenuClick}
+          aria-label="Open navigation menu"
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 transition-colors cursor-pointer"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <span className="text-sm font-bold text-slate-900 tracking-tight">MediVoice</span>
+      </div>
+
       {/* Right — Actions */}
       <div className="flex items-center gap-2">
         {/* Notifications */}
@@ -38,7 +52,7 @@ export function TopNavbar() {
             open={notificationsOpen}
             onClose={() => setNotificationsOpen(false)}
             align="right"
-            className="w-80 rounded-2xl py-0 overflow-hidden"
+            className="w-[calc(100vw-2rem)] sm:w-80 rounded-2xl py-0 overflow-hidden"
           >
             <div className="p-4 border-b border-[rgba(13,148,136,0.06)]">
               <h3 className="text-sm font-bold text-slate-900">Notifications</h3>

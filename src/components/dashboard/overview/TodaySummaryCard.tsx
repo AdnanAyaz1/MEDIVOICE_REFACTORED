@@ -11,7 +11,7 @@ export function TodaySummaryCard({ today }: TodaySummaryCardProps) {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-6 flex flex-col justify-between">
+    <div className="bg-white rounded-2xl border border-slate-200/60 shadow-[0_1px_3px_-1px_rgba(0,0,0,0.03)] p-4 sm:p-6 flex flex-col justify-between">
       <div className="flex items-center gap-2 mb-4">
         <Activity className="w-4 h-4 text-[#0d9488]" />
         <h3 className="text-sm font-semibold text-slate-900">Today</h3>

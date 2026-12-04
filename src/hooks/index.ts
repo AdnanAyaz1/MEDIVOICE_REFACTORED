@@ -24,6 +24,7 @@ export * from './useCallAgentModal';
 export * from './useCallTranscript';
 export * from './usePatients';
 export * from './useDashboardOverview';
+export * from './useDashboardShell';
 export * from './useUploadDocumentForm';
 export * from './useTopNavbar';
 export * from './usePagination';
