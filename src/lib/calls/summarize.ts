@@ -9,6 +9,17 @@ const SUMMARY_PROMPT = [
   'Keep it factual and under 120 words. Transcript:',
 ].join('\n');
 
+function truncateText(text: string, maxLength: number): string {
+  return text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
+}
+
+function extractSpeakerLines(lines: string[], prefixPattern: RegExp): string[] {
+  return lines
+    .filter((line) => prefixPattern.test(line))
+    .map((line) => line.replace(prefixPattern, '').trim())
+    .filter(Boolean);
+}
+
 function buildExtractiveSummary(transcript: string): string {
   const lines = transcript
     .split('\n')
@@ -19,16 +30,8 @@ function buildExtractiveSummary(transcript: string): string {
     return 'No conversation content recorded.';
   }
 
-  const callerLines = lines
-    .filter((line) => /^(caller|patient):/i.test(line))
-    .map((line) => line.replace(/^(caller|patient):\s*/i, '').trim())
-    .filter(Boolean);
-
-  const agentLines = lines
-    .filter((line) => /^(agent|ai):/i.test(line))
-    .map((line) => line.replace(/^(agent|ai):\s*/i, '').trim())
-    .filter(Boolean);
-
+  const callerLines = extractSpeakerLines(lines, /^(caller|patient):\s*/i);
+  const agentLines = extractSpeakerLines(lines, /^(agent|ai):\s*/i);
   const firstCallerMsg = callerLines[0];
   const lastAgentMsg = agentLines[agentLines.length - 1];
 
@@ -37,18 +40,18 @@ function buildExtractiveSummary(transcript: string): string {
   ];
 
   if (firstCallerMsg) {
-    bullets.push(`**Caller Request:** ${firstCallerMsg.slice(0, 220)}${firstCallerMsg.length > 220 ? '...' : ''}`);
+    bullets.push(`**Caller Request:** ${truncateText(firstCallerMsg, 220)}`);
   }
 
   if (callerLines.length > 1) {
     const followUp = callerLines[callerLines.length - 1];
     if (followUp !== firstCallerMsg) {
-      bullets.push(`**Latest Caller Note:** ${followUp.slice(0, 180)}${followUp.length > 180 ? '...' : ''}`);
+      bullets.push(`**Latest Caller Note:** ${truncateText(followUp, 180)}`);
     }
   }
 
   if (lastAgentMsg) {
-    bullets.push(`**Agent Response:** ${lastAgentMsg.slice(0, 220)}${lastAgentMsg.length > 220 ? '...' : ''}`);
+    bullets.push(`**Agent Response:** ${truncateText(lastAgentMsg, 220)}`);
   }
 
   return bullets.map((item) => `- ${item}`).join('\n');

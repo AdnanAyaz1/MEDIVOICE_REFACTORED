@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, type Call as PrismaCall } from '@prisma/client';
 import { getOrSetCache, invalidateCacheByPrefix } from '@/lib/cache/server-cache';
 import { generateCallSummary } from '@/lib/calls/summarize';
 import { AppError } from '@/lib/errors/app-errors';
@@ -6,6 +6,25 @@ import { accelerateCache, prisma } from '@/lib/prisma';
 import type { CallMessageInput, CallsQueryInput, CreateCallInput } from '@/lib/validations/calls';
 
 const CALLS_CACHE_TTL_MS = 30_000;
+
+function mapCallRecord(call: PrismaCall) {
+  return {
+    id: call.id,
+    patientPhone: call.patientPhone,
+    patientName: call.patientName ?? undefined,
+    duration: call.duration,
+    outcome: call.outcome,
+    sentiment: call.sentiment ?? undefined,
+    summary: call.summary ?? undefined,
+    transcript: call.transcript ?? undefined,
+    createdAt: call.createdAt.toISOString(),
+  };
+}
+
+function invalidateCallCaches(clinicId: string): void {
+  invalidateCacheByPrefix(`calls:${clinicId}:`);
+  invalidateCacheByPrefix(`analytics:${clinicId}:`);
+}
 
 export interface ListClinicCallsParams extends CallsQueryInput {
   clinicId: string;
@@ -68,17 +87,7 @@ export async function listClinicCalls({
       }),
     ]);
 
-    const calls = records.map((call) => ({
-      id: call.id,
-      patientPhone: call.patientPhone,
-      patientName: call.patientName ?? undefined,
-      duration: call.duration,
-      outcome: call.outcome,
-      sentiment: call.sentiment ?? undefined,
-      summary: call.summary ?? undefined,
-      transcript: call.transcript ?? undefined,
-      createdAt: call.createdAt.toISOString(),
-    }));
+    const calls = records.map(mapCallRecord);
 
     return { calls, total };
   });
@@ -104,8 +113,7 @@ export async function deleteClinicCall({
     where: { id: callId },
   });
 
-  invalidateCacheByPrefix(`calls:${clinicId}:`);
-  invalidateCacheByPrefix(`analytics:${clinicId}:`);
+  invalidateCallCaches(clinicId);
 
   return { deleted: true, id: callId };
 }
@@ -183,20 +191,9 @@ export async function createClinicCall({
     },
   });
 
-  invalidateCacheByPrefix(`calls:${clinicId}:`);
-  invalidateCacheByPrefix(`analytics:${clinicId}:`);
+  invalidateCallCaches(clinicId);
 
-  return {
-    id: call.id,
-    patientPhone: call.patientPhone,
-    patientName: call.patientName ?? undefined,
-    duration: call.duration,
-    outcome: call.outcome,
-    sentiment: call.sentiment ?? undefined,
-    summary: call.summary ?? undefined,
-    transcript: call.transcript ?? undefined,
-    createdAt: call.createdAt.toISOString(),
-  };
+  return mapCallRecord(call);
 }
 
 export async function summarizeClinicCall({
@@ -225,18 +222,7 @@ export async function summarizeClinicCall({
     data: { summary },
   });
 
-  invalidateCacheByPrefix(`calls:${clinicId}:`);
-  invalidateCacheByPrefix(`analytics:${clinicId}:`);
+  invalidateCallCaches(clinicId);
 
-  return {
-    id: updated.id,
-    patientPhone: updated.patientPhone,
-    patientName: updated.patientName ?? undefined,
-    duration: updated.duration,
-    outcome: updated.outcome,
-    sentiment: updated.sentiment ?? undefined,
-    summary: updated.summary ?? undefined,
-    transcript: updated.transcript ?? undefined,
-    createdAt: updated.createdAt.toISOString(),
-  };
+  return mapCallRecord(updated);
 }

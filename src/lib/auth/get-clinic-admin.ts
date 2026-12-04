@@ -14,6 +14,12 @@ export function invalidateClinicAdminCache(clinicId?: string): void {
   invalidateCacheByPrefix('auth:clinic:');
 }
 
+function getCachedClinicById(clinicId: string) {
+  return getOrSetCache(`auth:clinic:${clinicId}`, CLINIC_CACHE_TTL_MS, () =>
+    prisma.clinic.findUnique({ where: { id: clinicId } })
+  );
+}
+
 export function assertValidAgentApiKey(req: Request): void {
   const expected = process.env.INTERNAL_AGENT_API_KEY ?? '';
   if (!expected) {
@@ -45,9 +51,7 @@ export async function getClinicAdmin(req?: Request) {
       throw new AppError('clinicId is required for agent requests.', 400, 'BAD_REQUEST');
     }
 
-    const clinic = await prisma.clinic.findUnique({
-      where: { id: clinicId },
-    });
+    const clinic = await getCachedClinicById(clinicId);
 
     if (!clinic) {
       throw new AppError('No clinic found for this clinicId.', 404, 'NOT_FOUND');
@@ -75,14 +79,7 @@ export async function getClinicAdmin(req?: Request) {
       throw new AppError('Only clinic administrators can perform this action.', 403, 'FORBIDDEN');
     }
 
-    const clinic = await getOrSetCache(
-      `auth:clinic:${sessionUser.clinicId}`,
-      CLINIC_CACHE_TTL_MS,
-      () =>
-        prisma.clinic.findUnique({
-          where: { id: sessionUser.clinicId! },
-        })
-    );
+    const clinic = await getCachedClinicById(sessionUser.clinicId);
 
     if (!clinic) {
       throw new AppError('No clinic found for this user.', 404, 'NOT_FOUND');
